@@ -12,6 +12,12 @@
 แอพจะอ่านราคาจากลิงก์นี้:
 `https://raw.githubusercontent.com/lonelyfox1/fuel-price-th/main/data/prices.json`
 
+**ช่วงที่ 2: แอพ Android + widget** ✅
+- โค้ดอยู่ใน `android/` (Kotlin, Jetpack Compose, Glance)
+- ทุกครั้งที่แก้โค้ดใน `android/` GitHub Actions จะ build APK แล้วปล่อยในหน้า [Releases](https://github.com/lonelyfox1/fuel-price-th/releases)
+- ลิงก์ดาวน์โหลดเวอร์ชันล่าสุดเสมอ: https://github.com/lonelyfox1/fuel-price-th/releases/latest/download/fuel-price-th.apk
+- widget มี 4 แบบ: 1×1, 1×2, 4×1 และตาราง 4×2 · เลือกน้ำมันได้ 3 ชนิด และยี่ห้อในตารางได้ 4 ยี่ห้อ · สีสลับกลางวัน/กลางคืนตามโหมดมืด
+
 ## แหล่งข้อมูล
 
 | ยี่ห้อ | แหล่ง |
