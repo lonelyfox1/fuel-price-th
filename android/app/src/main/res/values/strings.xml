@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">ราคาน้ำมัน</string>
+    <string name="widget_small">ราคาน้ำมัน 1×1</string>
+    <string name="widget_tall">ราคาน้ำมัน 1×2 (3 ชนิด)</string>
+    <string name="widget_wide">ราคาน้ำมัน 4×1 (3 ชนิด)</string>
+    <string name="widget_table">ตารางเทียบราคา 4×2</string>
+    <string name="widget_desc">ราคาน้ำมันวันนี้ เลือกได้ 3 ชนิด</string>
+</resources>
