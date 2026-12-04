@@ -20,14 +20,16 @@ android {
     }
 
     // ใช้ key เดิมทุกครั้ง เพื่อให้ติดตั้งเวอร์ชันใหม่ทับเวอร์ชันเก่าได้
-    val ksFile = System.getenv("SIGNING_KEYSTORE_FILE")
+    // key สร้างตอน build จาก secret SIGNING_SEED (ดู android/signing/make_keystore.py)
+    val ksFile = System.getenv("SIGNING_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
     signingConfigs {
         if (ksFile != null) {
             create("release") {
                 storeFile = file(ksFile)
-                storePassword = System.getenv("SIGNING_STORE_PASSWORD")
-                keyAlias = System.getenv("SIGNING_KEY_ALIAS")
-                keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+                storeType = "PKCS12"
+                storePassword = System.getenv("SIGNING_PASSWORD")
+                keyAlias = "fuelprice"
+                keyPassword = System.getenv("SIGNING_PASSWORD")
             }
         }
     }

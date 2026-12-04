@@ -29,25 +29,26 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: เตรียม key สำหรับเซ็นแอพ (ถ้ามี)
+      - name: สร้าง key สำหรับเซ็นแอพจาก secret SIGNING_SEED
         env:
-          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+          SIGNING_SEED: ${{ secrets.SIGNING_SEED }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            echo "SIGNING_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-            echo "ใช้ key ถาวร"
-          else
-            echo "::warning::ยังไม่มี key ถาวร ใช้ debug key ชั่วคราว (ติดตั้งทับเวอร์ชันเก่าไม่ได้)"
+          if [ -z "$SIGNING_SEED" ]; then
+            echo "::warning::ยังไม่ได้ตั้ง secret SIGNING_SEED ใช้ debug key ชั่วคราว (ติดตั้งทับเวอร์ชันเก่าไม่ได้)"
+            exit 0
           fi
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet cryptography
+          PW=$(openssl rand -hex 24)
+          echo "::add-mask::$PW"
+          SIGNING_PASSWORD="$PW" "$RUNNER_TEMP/venv/bin/python" android/signing/make_keystore.py "$RUNNER_TEMP/release.p12"
+          echo "SIGNING_KEYSTORE_FILE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
+          echo "SIGNING_PASSWORD=$PW" >> "$GITHUB_ENV"
 
       - name: Build APK
         working-directory: android
         env:
           VERSION_CODE: ${{ github.run_number }}
-          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
-          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
-          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon --stacktrace
