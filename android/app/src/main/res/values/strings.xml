@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ราคาน้ำมัน</string>
     <string name="widget_small">ราคาน้ำมัน 1×1</string>
@@ -5,4 +6,100 @@
     <string name="widget_wide">ราคาน้ำมัน 4×1 (3 ชนิด)</string>
     <string name="widget_table">ตารางเทียบราคา 4×2</string>
     <string name="widget_desc">ราคาน้ำมันวันนี้ เลือกได้ 3 ชนิด</string>
+
+    <string name="brand_ptt">ปตท.</string>
+    <string name="brand_bcp">บางจาก</string>
+    <string name="brand_shell">เชลล์</string>
+    <string name="brand_caltex">คาลเท็กซ์</string>
+    <string name="brand_pt">พีที</string>
+    <string name="brand_susco">ซัสโก้</string>
+    <string name="maps_query">ปั๊ม %s</string>
+
+    <string name="grade_g95">แก๊สโซฮอล์ 95</string>
+    <string name="grade_g91">แก๊สโซฮอล์ 91</string>
+    <string name="grade_e20">แก๊สโซฮอล์ E20</string>
+    <string name="grade_e85">แก๊สโซฮอล์ E85</string>
+    <string name="grade_b95">เบนซิน 95</string>
+    <string name="grade_p95">พรีเมียม 95</string>
+    <string name="grade_p98">พรีเมียม 98+</string>
+    <string name="grade_b7">ดีเซล</string>
+    <string name="grade_b20">ดีเซล B20</string>
+    <string name="grade_dprem">ดีเซลพรีเมียม</string>
+    <string name="grade_ngv">NGV</string>
+    <string name="short_g95">โซฮอล์ 95</string>
+    <string name="short_g91">โซฮอล์ 91</string>
+    <string name="short_e20">E20</string>
+    <string name="short_e85">E85</string>
+    <string name="short_b95">เบนซิน 95</string>
+    <string name="short_p95">พรีเมียม 95</string>
+    <string name="short_p98">พรีเมียม 98+</string>
+    <string name="short_b7">ดีเซล</string>
+    <string name="short_b20">B20</string>
+    <string name="short_dprem">ดีเซลพรีเมียม</string>
+    <string name="short_ngv">NGV</string>
+
+    <string-array name="months_short">
+        <item>ม.ค.</item><item>ก.พ.</item><item>มี.ค.</item><item>เม.ย.</item><item>พ.ค.</item><item>มิ.ย.</item>
+        <item>ก.ค.</item><item>ส.ค.</item><item>ก.ย.</item><item>ต.ค.</item><item>พ.ย.</item><item>ธ.ค.</item>
+    </string-array>
+    <bool name="buddhist_year">true</bool>
+    <string name="diff_up">▲ %s</string>
+    <string name="diff_down">▼ %s</string>
+    <string name="diff_same">คงที่</string>
+    <string name="unit_litre">บาท/ลิตร</string>
+    <string name="unit_kg">บาท/กก.</string>
+
+    <string name="w_loading">กำลังโหลดราคา…</string>
+    <string name="w_no_data">ไม่มีข้อมูล</string>
+    <string name="w_tomorrow_prefix">พรุ่งนี้ </string>
+    <string name="w_wide_title">⛽ ราคาน้ำมัน กทม. · %s</string>
+    <string name="w_updated">อัปเดต %s</string>
+    <string name="w_cheapest_suffix"> · ถูกสุด</string>
+    <string name="w_table_title">⛽ เทียบราคา · %s</string>
+    <string name="w_col_brand">ยี่ห้อ</string>
+    <string name="w_tomorrow_same">พรุ่งนี้: ราคาคงที่ · สีเขียว = ถูกสุด</string>
+    <string name="w_tomorrow_line">พรุ่งนี้: %s</string>
+    <string name="w_legend">สีเขียว = ถูกสุด</string>
+
+    <string name="m_title">⛽ ราคาน้ำมันวันนี้</string>
+    <string name="m_refresh">รีเฟรช</string>
+    <string name="m_error">ดึงข้อมูลไม่ได้ (%s) แสดงราคาล่าสุดที่มี</string>
+    <string name="m_no_internet">ไม่มีอินเทอร์เน็ต</string>
+    <string name="m_all">ทั้งหมด</string>
+    <string name="m_region">ราคาขายปลีก กรุงเทพฯ</string>
+    <string name="m_effective"> · มีผล %s</string>
+    <string name="m_updated">อัปเดตข้อมูล %s</string>
+    <string name="m_tmr_same">พรุ่งนี้ราคาคงที่</string>
+    <string name="m_tmr_up">พรุ่งนี้ขึ้นราคา · เติมวันนี้คุ้มกว่า</string>
+    <string name="m_tmr_down">พรุ่งนี้ลดราคา · รอเติมพรุ่งนี้</string>
+    <string name="m_tmr_mixed">พรุ่งนี้ราคาเปลี่ยน</string>
+    <string name="m_tmr_source">อ้างอิงประกาศของบางจาก%s · มีผล 05:00 น.</string>
+    <string name="m_tomorrow_diff">พรุ่งนี้ %s</string>
+    <string name="m_same_all">ราคาเท่ากันทุกยี่ห้อ</string>
+    <string name="m_stale"> (ข้อมูลเก่า)</string>
+    <string name="m_cheapest">ถูกสุด</string>
+    <string name="m_find_title">หาปั๊มใกล้ฉัน</string>
+    <string name="m_find_hint">กดโลโก้เพื่อเปิด Google Maps</string>
+    <string name="m_notify_title">แจ้งเตือนราคาพรุ่งนี้</string>
+    <string name="m_notify_desc">แจ้งเมื่อมีประกาศราคาขึ้นหรือลง (ปกติช่วงหัวค่ำ)</string>
+    <string name="m_language">ภาษา / Language</string>
+    <string name="m_lang_system">ตามระบบ</string>
+    <string name="m_disclaimer">ราคาอ้างอิงขายปลีก กทม. อาจต่างจากหน้าปั๊ม</string>
+    <string name="m_source">ข้อมูล: OR, บางจาก, kapook (สนพ.) · เวอร์ชัน %s</string>
+
+    <string name="c_title">ตั้งค่า widget</string>
+    <string name="c_hint">กดค้างที่ widget แล้วเลือก \"ตั้งค่า\" เพื่อกลับมาแก้ได้ทุกเมื่อ</string>
+    <string name="c_grades">ชนิดน้ำมัน</string>
+    <string name="c_full">เลือกครบ 3 แล้ว</string>
+    <string name="c_left">เลือกได้อีก %d</string>
+    <string name="c_order">ลำดับที่กดเลือกคือลำดับที่แสดงบน widget · widget 1×1 แสดงชนิดแรก</string>
+    <string name="c_brands">ยี่ห้อในตาราง (4×2)</string>
+    <string name="c_save">บันทึก</string>
+
+    <string name="n_channel">ราคาน้ำมันพรุ่งนี้</string>
+    <string name="n_channel_desc">แจ้งเมื่อมีประกาศราคาน้ำมันขึ้นหรือลงในวันพรุ่งนี้</string>
+    <string name="n_up">พรุ่งนี้น้ำมันขึ้นราคา ⛽ เติมวันนี้คุ้มกว่า</string>
+    <string name="n_down">พรุ่งนี้น้ำมันลดราคา ⛽</string>
+    <string name="n_mixed">พรุ่งนี้ราคาน้ำมันเปลี่ยน ⛽</string>
+    <string name="n_effective">มีผลตั้งแต่ 05:00 น.</string>
 </resources>

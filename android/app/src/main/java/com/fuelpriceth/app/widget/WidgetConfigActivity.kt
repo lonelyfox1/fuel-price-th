@@ -37,7 +37,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,6 +49,7 @@ import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.datastore.preferences.core.Preferences
 import androidx.lifecycle.lifecycleScope
+import com.fuelpriceth.app.R
 import com.fuelpriceth.app.data.Catalog
 import com.fuelpriceth.app.ui.AppTheme
 import kotlinx.coroutines.launch
@@ -96,6 +99,7 @@ class WidgetConfigActivity : ComponentActivity() {
 private fun ConfigScreen(initialGrades: List<String>, initialBrands: List<String>, onSave: (List<String>, List<String>) -> Unit) {
     val grades = remember { mutableStateListOf<String>().apply { addAll(initialGrades) } }
     val brands = remember { mutableStateListOf<String>().apply { addAll(initialBrands) } }
+    val ctx = LocalContext.current
 
     Surface(Modifier.fillMaxSize()) {
         Column(
@@ -104,23 +108,23 @@ private fun ConfigScreen(initialGrades: List<String>, initialBrands: List<String
                 .verticalScroll(rememberScrollState())
                 .padding(20.dp),
         ) {
-            Text("ตั้งค่า widget", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.c_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text(
-                "กดค้างที่ widget แล้วเลือก \"ตั้งค่า\" เพื่อกลับมาแก้ได้ทุกเมื่อ",
+                stringResource(R.string.c_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             Spacer(Modifier.height(18.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("ชนิดน้ำมัน", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.c_grades), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 Text(
-                    if (grades.size >= 3) "เลือกครบ 3 แล้ว" else "เลือกได้อีก ${3 - grades.size}",
+                    if (grades.size >= 3) stringResource(R.string.c_full) else stringResource(R.string.c_left, 3 - grades.size),
                     color = MaterialTheme.colorScheme.primary,
                     fontSize = 13.sp,
                 )
             }
-            Text("ลำดับที่กดเลือกคือลำดับที่แสดงบน widget · widget 1×1 แสดงชนิดแรก", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.c_order), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
             Catalog.GRADE_IDS.forEach { g ->
                 val idx = grades.indexOf(g)
@@ -160,7 +164,7 @@ private fun ConfigScreen(initialGrades: List<String>, initialBrands: List<String
                     }
                     Spacer(Modifier.size(12.dp))
                     Text(
-                        Catalog.gradeName(g),
+                        Catalog.gradeName(ctx, g),
                         color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
                     )
                 }
@@ -168,7 +172,7 @@ private fun ConfigScreen(initialGrades: List<String>, initialBrands: List<String
 
             Spacer(Modifier.height(18.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("ยี่ห้อในตาราง (4×2)", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.c_brands), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 Text("${brands.size}/4", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp)
             }
             Spacer(Modifier.height(8.dp))
@@ -185,7 +189,7 @@ private fun ConfigScreen(initialGrades: List<String>, initialBrands: List<String
                                 brands.add(b)
                             }
                         },
-                        label = { Text(Catalog.brandName(b)) },
+                        label = { Text(Catalog.brandName(ctx, b)) },
                         leadingIcon = {
                             Image(painterResource(Catalog.logo(b)), null, Modifier.size(20.dp).clip(RoundedCornerShape(5.dp)))
                         },
@@ -200,7 +204,7 @@ private fun ConfigScreen(initialGrades: List<String>, initialBrands: List<String
                     onSave(grades.toList(), Catalog.BRAND_IDS.filter { it in brands })
                 },
                 modifier = Modifier.fillMaxWidth().height(48.dp),
-            ) { Text("บันทึก", fontWeight = FontWeight.Bold) }
+            ) { Text(stringResource(R.string.c_save), fontWeight = FontWeight.Bold) }
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.fuelpriceth.app.data
 
 import android.content.Context
+import com.fuelpriceth.app.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -47,21 +48,20 @@ class Repository(context: Context) {
 }
 
 object Format {
-    private val TH = Locale.forLanguageTag("th-TH")
-    private val MONTHS = listOf("ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค.")
+    private fun months(c: Context): Array<String> = c.resources.getStringArray(R.array.months_short)
 
     fun price(p: Double): String = String.format(Locale.US, "%.2f", p)
 
-    fun diff(d: Double): String = when {
-        d > 0.001 -> "▲ " + String.format(Locale.US, "%.2f", d)
-        d < -0.001 -> "▼ " + String.format(Locale.US, "%.2f", -d)
-        else -> "คงที่"
+    fun diff(c: Context, d: Double): String = when {
+        d > 0.001 -> c.getString(R.string.diff_up, String.format(Locale.US, "%.2f", d))
+        d < -0.001 -> c.getString(R.string.diff_down, String.format(Locale.US, "%.2f", -d))
+        else -> c.getString(R.string.diff_same)
     }
 
-    /** "2026-12-04T21:30:30+07:00" -> "4 ธ.ค. 21:30" */
-    fun updated(iso: String): String = try {
+    /** "2026-12-04T21:30:30+07:00" -> "4 ธ.ค. 21:30" / "4 Dec 21:30" */
+    fun updated(c: Context, iso: String): String = try {
         val t = OffsetDateTime.parse(iso)
-        "${t.dayOfMonth} ${MONTHS[t.monthValue - 1]} " + t.format(DateTimeFormatter.ofPattern("HH:mm", TH))
+        "${t.dayOfMonth} ${months(c)[t.monthValue - 1]} " + t.format(DateTimeFormatter.ofPattern("HH:mm"))
     } catch (_: Exception) {
         iso
     }
@@ -72,18 +72,19 @@ object Format {
         ""
     }
 
-    /** "2026-12-03" -> "3 ธ.ค. 69" */
-    fun date(isoDate: String?): String {
+    /** "2026-12-03" -> "3 ธ.ค. 69" / "3 Dec 2026" */
+    fun date(c: Context, isoDate: String?): String {
         if (isoDate == null || isoDate.length < 10) return ""
         val y = isoDate.substring(0, 4).toIntOrNull() ?: return isoDate
         val m = isoDate.substring(5, 7).toIntOrNull() ?: return isoDate
         val d = isoDate.substring(8, 10).toIntOrNull() ?: return isoDate
-        return "$d ${MONTHS[m - 1]} ${(y + 543) % 100}"
+        val year = if (c.resources.getBoolean(R.bool.buddhist_year)) "%02d".format((y + 543) % 100) else y.toString()
+        return "$d ${months(c)[m - 1]} $year"
     }
 
-    fun shortDate(iso: String): String = try {
+    fun shortDate(c: Context, iso: String): String = try {
         val t = OffsetDateTime.parse(iso)
-        "${t.dayOfMonth} ${MONTHS[t.monthValue - 1]}"
+        "${t.dayOfMonth} ${months(c)[t.monthValue - 1]}"
     } catch (_: Exception) {
         ""
     }

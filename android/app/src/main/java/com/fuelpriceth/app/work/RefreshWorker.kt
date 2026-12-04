@@ -75,27 +75,27 @@ object Notifier {
     private const val CHANNEL = "tomorrow-price"
 
     fun ensureChannel(context: Context) {
-        val ch = NotificationChannel(CHANNEL, "ราคาน้ำมันพรุ่งนี้", NotificationManager.IMPORTANCE_DEFAULT).apply {
-            description = "แจ้งเมื่อมีประกาศราคาน้ำมันขึ้นหรือลงในวันพรุ่งนี้"
+        val ch = NotificationChannel(CHANNEL, context.getString(R.string.n_channel), NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = context.getString(R.string.n_channel_desc)
         }
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
     }
 
     /** ข้อความสรุปการเปลี่ยนแปลง เช่น "ดีเซล ▼ 0.30 · แก๊สโซฮอล์ 95 ▲ 0.40" */
-    fun changeText(data: PriceData): String? {
+    fun changeText(context: Context, data: PriceData): String? {
         val t = data.tomorrow ?: return null
         if (!t.hasChange) return null
         val changed = t.changes.filter { kotlin.math.abs(it.diff) > 0.001 }
         if (changed.isEmpty()) return null
         // รวมเกรดที่ขยับเท่ากัน
         return changed.groupBy { it.diff }.entries.joinToString(" · ") { (diff, cs) ->
-            cs.joinToString(", ") { Catalog.gradeName(it.grade) } + " " + Format.diff(diff)
+            cs.joinToString(", ") { Catalog.gradeName(context, it.grade) } + " " + Format.diff(context, diff)
         }
     }
 
     fun maybeNotify(context: Context, data: PriceData) {
         if (!Settings.notifyEnabled(context)) return
-        val text = changeText(data) ?: return
+        val text = changeText(context, data) ?: return
         val t = data.tomorrow ?: return
         val key = (t.announcedAt ?: "") + "|" + text
         if (Settings.lastNotified(context) == key) return
@@ -108,9 +108,9 @@ object Notifier {
         val up = t.changes.any { it.diff > 0.001 }
         val down = t.changes.any { it.diff < -0.001 }
         val title = when {
-            up && !down -> "พรุ่งนี้น้ำมันขึ้นราคา ⛽ เติมวันนี้คุ้มกว่า"
-            down && !up -> "พรุ่งนี้น้ำมันลดราคา ⛽"
-            else -> "พรุ่งนี้ราคาน้ำมันเปลี่ยน ⛽"
+            up && !down -> context.getString(R.string.n_up)
+            down && !up -> context.getString(R.string.n_down)
+            else -> context.getString(R.string.n_mixed)
         }
         val open = PendingIntent.getActivity(
             context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
@@ -119,7 +119,7 @@ object Notifier {
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText("$text\nมีผลตั้งแต่ 05:00 น."))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text + "\n" + context.getString(R.string.n_effective)))
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()

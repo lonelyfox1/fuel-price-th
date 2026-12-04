@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fuel Prices TH</string>
+    <string name="widget_small">Fuel price 1×1</string>
+    <string name="widget_tall">Fuel prices 1×2 (3 types)</string>
+    <string name="widget_wide">Fuel prices 4×1 (3 types)</string>
+    <string name="widget_table">Price comparison 4×2</string>
+    <string name="widget_desc">Today\'s fuel prices, pick up to 3 types</string>
+
+    <string name="brand_ptt">PTT</string>
+    <string name="brand_bcp">Bangchak</string>
+    <string name="brand_shell">Shell</string>
+    <string name="brand_caltex">Caltex</string>
+    <string name="brand_pt">PT</string>
+    <string name="brand_susco">Susco</string>
+    <string name="maps_query">%s gas station</string>
+
+    <string name="grade_g95">Gasohol 95</string>
+    <string name="grade_g91">Gasohol 91</string>
+    <string name="grade_e20">Gasohol E20</string>
+    <string name="grade_e85">Gasohol E85</string>
+    <string name="grade_b95">Benzine 95</string>
+    <string name="grade_p95">Premium 95</string>
+    <string name="grade_p98">Premium 98+</string>
+    <string name="grade_b7">Diesel</string>
+    <string name="grade_b20">Diesel B20</string>
+    <string name="grade_dprem">Premium Diesel</string>
+    <string name="grade_ngv">NGV</string>
+    <string name="short_g95">GSH 95</string>
+    <string name="short_g91">GSH 91</string>
+    <string name="short_e20">E20</string>
+    <string name="short_e85">E85</string>
+    <string name="short_b95">Benzine 95</string>
+    <string name="short_p95">Prem. 95</string>
+    <string name="short_p98">Prem. 98+</string>
+    <string name="short_b7">Diesel</string>
+    <string name="short_b20">B20</string>
+    <string name="short_dprem">Prem. Diesel</string>
+    <string name="short_ngv">NGV</string>
+
+    <string-array name="months_short">
+        <item>Jan</item><item>Feb</item><item>Mar</item><item>Apr</item><item>May</item><item>Jun</item>
+        <item>Jul</item><item>Aug</item><item>Sep</item><item>Oct</item><item>Nov</item><item>Dec</item>
+    </string-array>
+    <bool name="buddhist_year">false</bool>
+    <string name="diff_up">▲ %s</string>
+    <string name="diff_down">▼ %s</string>
+    <string name="diff_same">No change</string>
+    <string name="unit_litre">THB/L</string>
+    <string name="unit_kg">THB/kg</string>
+
+    <string name="w_loading">Loading prices…</string>
+    <string name="w_no_data">No data</string>
+    <string name="w_tomorrow_prefix">Tmrw </string>
+    <string name="w_wide_title">⛽ Bangkok fuel · %s</string>
+    <string name="w_updated">Updated %s</string>
+    <string name="w_cheapest_suffix"> · cheapest</string>
+    <string name="w_table_title">⛽ Compare · %s</string>
+    <string name="w_col_brand">Brand</string>
+    <string name="w_tomorrow_same">Tomorrow: no change · green = cheapest</string>
+    <string name="w_tomorrow_line">Tomorrow: %s</string>
+    <string name="w_legend">green = cheapest</string>
+
+    <string name="m_title">⛽ Today\'s fuel prices</string>
+    <string name="m_refresh">Refresh</string>
+    <string name="m_error">Couldn\'t update (%s). Showing the last saved prices.</string>
+    <string name="m_no_internet">no internet</string>
+    <string name="m_all">All</string>
+    <string name="m_region">Bangkok retail prices</string>
+    <string name="m_effective"> · effective %s</string>
+    <string name="m_updated">Updated %s</string>
+    <string name="m_tmr_same">No price change tomorrow</string>
+    <string name="m_tmr_up">Prices rise tomorrow · fill up today</string>
+    <string name="m_tmr_down">Prices drop tomorrow · wait to fill up</string>
+    <string name="m_tmr_mixed">Prices change tomorrow</string>
+    <string name="m_tmr_source">Based on Bangchak\'s announcement%s · effective 05:00</string>
+    <string name="m_tomorrow_diff">Tomorrow %s</string>
+    <string name="m_same_all">Same price at every brand</string>
+    <string name="m_stale"> (old data)</string>
+    <string name="m_cheapest">Cheapest</string>
+    <string name="m_find_title">Find a station nearby</string>
+    <string name="m_find_hint">Tap a logo to open Google Maps</string>
+    <string name="m_notify_title">Tomorrow\'s price alerts</string>
+    <string name="m_notify_desc">Notify me when a price change is announced (usually in the evening)</string>
+    <string name="m_language">Language / ภาษา</string>
+    <string name="m_lang_system">System</string>
+    <string name="m_disclaimer">Reference Bangkok retail prices; may differ at the pump</string>
+    <string name="m_source">Data: OR, Bangchak, kapook (EPPO) · version %s</string>
+
+    <string name="c_title">Widget settings</string>
+    <string name="c_hint">Long-press the widget and choose Settings to change this later</string>
+    <string name="c_grades">Fuel types</string>
+    <string name="c_full">3 selected</string>
+    <string name="c_left">%d more</string>
+    <string name="c_order">Tap order = order on the widget · the 1×1 widget shows the first</string>
+    <string name="c_brands">Brands in the table (4×2)</string>
+    <string name="c_save">Save</string>
+
+    <string name="n_channel">Tomorrow\'s fuel prices</string>
+    <string name="n_channel_desc">Alerts when a fuel price change is announced for tomorrow</string>
+    <string name="n_up">Fuel prices rise tomorrow ⛽ fill up today</string>
+    <string name="n_down">Fuel prices drop tomorrow ⛽</string>
+    <string name="n_mixed">Fuel prices change tomorrow ⛽</string>
+    <string name="n_effective">Effective from 05:00</string>
+</resources>

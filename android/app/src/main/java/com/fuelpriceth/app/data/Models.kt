@@ -1,5 +1,6 @@
 package com.fuelpriceth.app.data
 
+import android.content.Context
 import com.fuelpriceth.app.R
 import org.json.JSONObject
 
@@ -99,9 +100,12 @@ data class GradeSummary(
     val tomorrowDiff: Double?,
 )
 
-/** ข้อมูลที่แอพรู้เองเกี่ยวกับยี่ห้อและเกรด */
+/** ข้อมูลที่แอพรู้เองเกี่ยวกับยี่ห้อและเกรด ชื่อมาจาก string resources (ไทย/อังกฤษ) */
 object Catalog {
     val BRAND_IDS = listOf("ptt", "bcp", "shell", "caltex", "pt", "susco")
+    val GRADE_IDS = listOf("g95", "g91", "e20", "e85", "b95", "p95", "p98", "b7", "b20", "dprem", "ngv")
+    val DEFAULT_GRADES = listOf("g95", "b7", "dprem")
+    val DEFAULT_TABLE_BRANDS = listOf("ptt", "bcp", "shell", "caltex")
 
     fun logo(brandId: String): Int = when (brandId) {
         "ptt" -> R.drawable.logo_ptt
@@ -112,60 +116,52 @@ object Catalog {
         else -> R.drawable.logo_susco
     }
 
-    fun brandName(brandId: String): String = when (brandId) {
-        "ptt" -> "ปตท."
-        "bcp" -> "บางจาก"
-        "shell" -> "เชลล์"
-        "caltex" -> "คาลเท็กซ์"
-        "pt" -> "พีที"
-        "susco" -> "ซัสโก้"
-        else -> brandId
+    private fun brandRes(id: String): Int? = when (id) {
+        "ptt" -> R.string.brand_ptt
+        "bcp" -> R.string.brand_bcp
+        "shell" -> R.string.brand_shell
+        "caltex" -> R.string.brand_caltex
+        "pt" -> R.string.brand_pt
+        "susco" -> R.string.brand_susco
+        else -> null
     }
 
-    /** คำค้นใน Google Maps */
-    fun mapsQuery(brandId: String): String = when (brandId) {
-        "ptt" -> "ปั๊ม ปตท."
-        "bcp" -> "ปั๊ม บางจาก"
-        "shell" -> "ปั๊ม Shell"
-        "caltex" -> "ปั๊ม Caltex"
-        "pt" -> "ปั๊ม PT"
-        "susco" -> "ปั๊ม Susco"
-        else -> "ปั๊มน้ำมัน"
+    private fun gradeRes(id: String): Int? = when (id) {
+        "g95" -> R.string.grade_g95
+        "g91" -> R.string.grade_g91
+        "e20" -> R.string.grade_e20
+        "e85" -> R.string.grade_e85
+        "b95" -> R.string.grade_b95
+        "p95" -> R.string.grade_p95
+        "p98" -> R.string.grade_p98
+        "b7" -> R.string.grade_b7
+        "b20" -> R.string.grade_b20
+        "dprem" -> R.string.grade_dprem
+        "ngv" -> R.string.grade_ngv
+        else -> null
     }
 
-    val GRADE_IDS = listOf("g95", "g91", "e20", "e85", "b95", "p95", "p98", "b7", "b20", "dprem", "ngv")
-
-    fun gradeName(id: String): String = when (id) {
-        "g95" -> "แก๊สโซฮอล์ 95"
-        "g91" -> "แก๊สโซฮอล์ 91"
-        "e20" -> "แก๊สโซฮอล์ E20"
-        "e85" -> "แก๊สโซฮอล์ E85"
-        "b95" -> "เบนซิน 95"
-        "p95" -> "พรีเมียม 95"
-        "p98" -> "พรีเมียม 98+"
-        "b7" -> "ดีเซล"
-        "b20" -> "ดีเซล B20"
-        "dprem" -> "ดีเซลพรีเมียม"
-        "ngv" -> "NGV"
-        else -> id
+    private fun shortRes(id: String): Int? = when (id) {
+        "g95" -> R.string.short_g95
+        "g91" -> R.string.short_g91
+        "e20" -> R.string.short_e20
+        "e85" -> R.string.short_e85
+        "b95" -> R.string.short_b95
+        "p95" -> R.string.short_p95
+        "p98" -> R.string.short_p98
+        "b7" -> R.string.short_b7
+        "b20" -> R.string.short_b20
+        "dprem" -> R.string.short_dprem
+        "ngv" -> R.string.short_ngv
+        else -> null
     }
 
-    /** ชื่อสั้นสำหรับหัวตารางใน widget */
-    fun gradeShort(id: String): String = when (id) {
-        "g95" -> "โซฮอล์ 95"
-        "g91" -> "โซฮอล์ 91"
-        "e20" -> "E20"
-        "e85" -> "E85"
-        "b95" -> "เบนซิน 95"
-        "p95" -> "พรีเมียม 95"
-        "p98" -> "พรีเมียม 98+"
-        "b7" -> "ดีเซล"
-        "b20" -> "B20"
-        "dprem" -> "ดีเซลพรีเมียม"
-        "ngv" -> "NGV"
-        else -> id
-    }
+    fun brandName(c: Context, id: String): String = brandRes(id)?.let(c::getString) ?: id
+    fun gradeName(c: Context, id: String): String = gradeRes(id)?.let(c::getString) ?: id
+    fun gradeShort(c: Context, id: String): String = shortRes(id)?.let(c::getString) ?: id
+    fun mapsQuery(c: Context, id: String): String = c.getString(R.string.maps_query, brandName(c, id))
 
-    val DEFAULT_GRADES = listOf("g95", "b7", "dprem")
-    val DEFAULT_TABLE_BRANDS = listOf("ptt", "bcp", "shell", "caltex")
+    /** หน่วยจาก JSON เป็นภาษาไทย แปลงตามภาษาที่เลือก */
+    fun unit(c: Context, raw: String): String =
+        c.getString(if (raw.contains("กก") || raw.contains("kg", ignoreCase = true)) R.string.unit_kg else R.string.unit_litre)
 }

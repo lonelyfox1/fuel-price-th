@@ -8,6 +8,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.LocaleList
+import android.app.LocaleManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -64,12 +66,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.glance.appwidget.updateAll
+import com.fuelpriceth.app.R
 import com.fuelpriceth.app.data.Catalog
 import com.fuelpriceth.app.data.Format
 import com.fuelpriceth.app.data.PriceData
@@ -133,7 +137,7 @@ private fun MainScreen() {
                 FuelWidget().updateAll(ctx)
                 Notifier.maybeNotify(ctx, d)
             } catch (e: Exception) {
-                error = "ดึงข้อมูลไม่ได้ (${e.message ?: "ไม่มีอินเทอร์เน็ต"}) แสดงราคาล่าสุดที่มี"
+                error = ctx.getString(R.string.m_error, e.message ?: ctx.getString(R.string.m_no_internet))
             } finally {
                 loading = false
             }
@@ -152,8 +156,8 @@ private fun MainScreen() {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("⛽ ราคาน้ำมันวันนี้", fontWeight = FontWeight.Bold) },
-                actions = { TextButton(onClick = { refresh() }, enabled = !loading) { Text("รีเฟรช") } },
+                title = { Text(stringResource(R.string.m_title), fontWeight = FontWeight.Bold) },
+                actions = { TextButton(onClick = { refresh() }, enabled = !loading) { Text(stringResource(R.string.m_refresh)) } },
             )
         },
     ) { pad ->
@@ -162,7 +166,7 @@ private fun MainScreen() {
             val d = data
             if (d == null) {
                 Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                    Text(error ?: "กำลังโหลดราคา…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(error ?: stringResource(R.string.w_loading), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 return@Column
             }
@@ -175,9 +179,9 @@ private fun MainScreen() {
                 item { TomorrowCard(d) }
                 item {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        item { FilterChip(selected = filter == null, onClick = { filter = null }, label = { Text("ทั้งหมด") }) }
+                        item { FilterChip(selected = filter == null, onClick = { filter = null }, label = { Text(stringResource(R.string.m_all)) }) }
                         items(gradeIds) { g ->
-                            FilterChip(selected = filter == g, onClick = { filter = g }, label = { Text(Catalog.gradeName(g)) })
+                            FilterChip(selected = filter == g, onClick = { filter = g }, label = { Text(Catalog.gradeName(ctx, g)) })
                         }
                     }
                 }
@@ -190,6 +194,7 @@ private fun MainScreen() {
                         if (on && Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
                 }
+                item { LanguageCard() }
                 item { Footer(d) }
             }
         }
@@ -198,13 +203,14 @@ private fun MainScreen() {
 
 @Composable
 private fun Header(d: PriceData, error: String?) {
+    val ctx = LocalContext.current
     Column {
         Text(
-            "ราคาขายปลีก ${d.region}" + (d.effectiveDate?.let { " · มีผล ${Format.date(it)}" } ?: ""),
+            stringResource(R.string.m_region) + (d.effectiveDate?.let { ctx.getString(R.string.m_effective, Format.date(ctx, it)) } ?: ""),
             style = MaterialTheme.typography.bodyMedium,
         )
         Text(
-            "อัปเดตข้อมูล ${Format.updated(d.updatedAt)}",
+            stringResource(R.string.m_updated, Format.updated(ctx, d.updatedAt)),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -217,6 +223,7 @@ private fun Header(d: PriceData, error: String?) {
 
 @Composable
 private fun TomorrowCard(d: PriceData) {
+    val ctx = LocalContext.current
     val t = d.tomorrow ?: return
     val changed = t.changes.filter { kotlin.math.abs(it.diff) > 0.001 }
     val up = changed.any { it.diff > 0 }
@@ -230,22 +237,22 @@ private fun TomorrowCard(d: PriceData) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
             Text(
                 when {
-                    changed.isEmpty() -> "พรุ่งนี้ราคาคงที่"
-                    up && !down -> "พรุ่งนี้ขึ้นราคา · เติมวันนี้คุ้มกว่า"
-                    down && !up -> "พรุ่งนี้ลดราคา · รอเติมพรุ่งนี้"
-                    else -> "พรุ่งนี้ราคาเปลี่ยน"
+                    changed.isEmpty() -> stringResource(R.string.m_tmr_same)
+                    up && !down -> stringResource(R.string.m_tmr_up)
+                    down && !up -> stringResource(R.string.m_tmr_down)
+                    else -> stringResource(R.string.m_tmr_mixed)
                 },
                 fontWeight = FontWeight.Bold,
             )
             changed.forEach { c ->
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                    Text(Catalog.gradeName(c.grade), Modifier.weight(1f))
+                    Text(Catalog.gradeName(ctx, c.grade), Modifier.weight(1f))
                     Text("${Format.price(c.today)} → ${Format.price(c.tomorrow)}  ")
-                    Text(Format.diff(c.diff), color = if (c.diff > 0) Red else Green, fontWeight = FontWeight.Bold)
+                    Text(Format.diff(ctx, c.diff), color = if (c.diff > 0) Red else Green, fontWeight = FontWeight.Bold)
                 }
             }
             Text(
-                "อ้างอิงประกาศของบางจาก" + (t.announcedAt?.let { " · ${it.replace("T", " ")}" } ?: "") + " · มีผล 05:00 น.",
+                stringResource(R.string.m_tmr_source, t.announcedAt?.let { " · ${it.replace("T", " ")}" } ?: ""),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 6.dp),
@@ -256,9 +263,10 @@ private fun TomorrowCard(d: PriceData) {
 
 @Composable
 private fun Logo(brandId: String, size: Int = 32) {
+    val ctx = LocalContext.current
     Image(
         painterResource(Catalog.logo(brandId)),
-        contentDescription = Catalog.brandName(brandId),
+        contentDescription = Catalog.brandName(ctx, brandId),
         modifier = Modifier.size(size.dp).clip(RoundedCornerShape((size / 4).dp)),
     )
 }
@@ -266,23 +274,24 @@ private fun Logo(brandId: String, size: Int = 32) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GradeCard(d: PriceData, gradeId: String) {
+    val ctx = LocalContext.current
     val offers = d.offers(gradeId)
     val s = d.summary(gradeId) ?: return
     Card {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(Catalog.gradeName(gradeId), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(Catalog.gradeName(ctx, gradeId), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 s.tomorrowDiff?.takeIf { kotlin.math.abs(it) > 0.001 }?.let {
-                    Text("พรุ่งนี้ ${Format.diff(it)}", color = if (it > 0) Red else Green, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.m_tomorrow_diff, Format.diff(ctx, it)), color = if (it > 0) Red else Green, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
             }
             Spacer(Modifier.height(8.dp))
             if (s.allSame) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(Format.price(s.minPrice), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Text("  ${offers.first().product.unit}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                    Text("  " + Catalog.unit(ctx, offers.first().product.unit), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                     Spacer(Modifier.weight(1f))
-                    Text("ราคาเท่ากันทุกยี่ห้อ", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.m_same_all), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Spacer(Modifier.height(8.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { offers.forEach { Logo(it.brand.id, 28) } }
@@ -294,7 +303,7 @@ private fun GradeCard(d: PriceData, gradeId: String) {
                         Logo(o.brand.id)
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(o.brand.name + if (o.brand.stale) " (ข้อมูลเก่า)" else "", fontWeight = FontWeight.Medium)
+                            Text(Catalog.brandName(ctx, o.brand.id) + if (o.brand.stale) stringResource(R.string.m_stale) else "", fontWeight = FontWeight.Medium)
                             Text(
                                 o.product.name,
                                 fontSize = 12.sp,
@@ -305,7 +314,7 @@ private fun GradeCard(d: PriceData, gradeId: String) {
                         }
                         if (cheapest) {
                             Text(
-                                "ถูกสุด",
+                                stringResource(R.string.m_cheapest),
                                 fontSize = 11.sp,
                                 color = Green,
                                 fontWeight = FontWeight.Bold,
@@ -335,17 +344,17 @@ private fun FindStationCard() {
     val ctx = LocalContext.current
     Card {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
-            Text("หาปั๊มใกล้ฉัน", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text("กดโลโก้เพื่อเปิด Google Maps", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.m_find_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.m_find_hint), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(10.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Catalog.BRAND_IDS.forEach { b ->
                     Column(
-                        Modifier.clip(RoundedCornerShape(12.dp)).clickable { openMaps(ctx, Catalog.mapsQuery(b)) }.padding(6.dp),
+                        Modifier.clip(RoundedCornerShape(12.dp)).clickable { openMaps(ctx, Catalog.mapsQuery(ctx, b)) }.padding(6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Logo(b, 44)
-                        Text(Catalog.brandName(b), fontSize = 12.sp)
+                        Text(Catalog.brandName(ctx, b), fontSize = 12.sp)
                     }
                 }
             }
@@ -367,8 +376,8 @@ private fun SettingsCard(notifyOn: Boolean, onChange: (Boolean) -> Unit) {
     Card {
         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("แจ้งเตือนราคาพรุ่งนี้", fontWeight = FontWeight.Bold)
-                Text("แจ้งเมื่อมีประกาศราคาขึ้นหรือลง (ปกติช่วงหัวค่ำ)", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.m_notify_title), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.m_notify_desc), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Switch(checked = notifyOn, onCheckedChange = onChange)
         }
@@ -386,7 +395,38 @@ private fun Footer(d: PriceData) {
         }
     }
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(d.disclaimer.ifEmpty { "ราคาอ้างอิง อาจต่างจากหน้าปั๊ม" }, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text("ข้อมูล: OR, บางจาก, kapook (สนพ.) · เวอร์ชัน $version", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.m_disclaimer), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.m_source, version ?: ""), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** เลือกภาษาในแอพ (Android 13 ขึ้นไป) ตั้งค่าเดียวกับ ตั้งค่า > แอพ > ราคาน้ำมัน > ภาษา */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LanguageCard() {
+    if (Build.VERSION.SDK_INT < 33) return
+    val ctx = LocalContext.current
+    val lm = remember { ctx.getSystemService(LocaleManager::class.java) }
+    var current by remember { mutableStateOf(lm.applicationLocales.toLanguageTags()) }
+    val options = listOf("" to stringResource(R.string.m_lang_system), "th" to "ไทย", "en" to "English")
+    Card {
+        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+            Text(stringResource(R.string.m_language), fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                options.forEach { (tag, label) ->
+                    val selected = if (tag.isEmpty()) current.isEmpty() else current.startsWith(tag)
+                    FilterChip(
+                        selected = selected,
+                        onClick = {
+                            current = tag
+                            // ระบบจะสร้างหน้าจอใหม่เป็นภาษาที่เลือก แล้ว widget จะอัปเดตตอนดึงราคารอบถัดไป
+                            lm.applicationLocales = if (tag.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag)
+                        },
+                        label = { Text(label) },
+                    )
+                }
+            }
+        }
     }
 }

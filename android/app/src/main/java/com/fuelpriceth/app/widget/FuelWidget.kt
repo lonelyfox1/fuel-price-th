@@ -13,6 +13,7 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
@@ -119,6 +120,7 @@ private fun layoutFor(size: DpSize): Layout = when {
 
 @Composable
 private fun Content(data: PriceData?, grades: List<String>, brands: List<String>) {
+    val c = LocalContext.current
     val size = LocalSize.current
     val layout = layoutFor(size)
     Box(
@@ -147,7 +149,7 @@ private fun Content(data: PriceData?, grades: List<String>, brands: List<String>
         }
         if (data == null) {
             Box(GlanceModifier.fillMaxSize().padding(10.dp), contentAlignment = Alignment.Center) {
-                Text("กำลังโหลดราคา…", style = TextStyle(color = C.sub, fontSize = 12.sp))
+                Text(c.getString(R.string.w_loading), style = TextStyle(color = C.sub, fontSize = 12.sp))
             }
         } else {
             when (layout) {
@@ -164,6 +166,7 @@ private fun Content(data: PriceData?, grades: List<String>, brands: List<String>
 
 @Composable
 private fun DiffChip(diff: Double?, prefix: String = "") {
+    val c = LocalContext.current
     if (diff == null) return
     val color = when {
         diff > 0.001 -> C.up
@@ -171,7 +174,7 @@ private fun DiffChip(diff: Double?, prefix: String = "") {
         else -> C.sub
     }
     Text(
-        text = prefix + Format.diff(diff),
+        text = prefix + Format.diff(c, diff),
         modifier = GlanceModifier.background(C.chipBg).cornerRadius(8.dp).padding(horizontal = 5.dp, vertical = 1.dp),
         style = TextStyle(color = color, fontSize = 10.sp, fontWeight = if (kotlin.math.abs(diff) > 0.001) FontWeight.Bold else FontWeight.Normal),
         maxLines = 1,
@@ -216,16 +219,17 @@ private fun RefreshButton() {
 
 @Composable
 private fun Small(data: PriceData, grade: String) {
+    val c = LocalContext.current
     val s = data.summary(grade)
     Column(GlanceModifier.fillMaxSize().padding(10.dp), verticalAlignment = Alignment.Top) {
-        Label(Catalog.gradeName(grade), 10.sp)
+        Label(Catalog.gradeName(c, grade), 10.sp)
         Spacer(GlanceModifier.defaultWeight())
         if (s == null) {
-            Label("ไม่มีข้อมูล")
+            Label(c.getString(R.string.w_no_data))
         } else {
             Price(s.minPrice, 24.sp)
             Spacer(GlanceModifier.defaultWeight())
-            if (s.tomorrowDiff != null) DiffChip(s.tomorrowDiff, "พรุ่งนี้ ") else Logos(s, 16)
+            if (s.tomorrowDiff != null) DiffChip(s.tomorrowDiff, c.getString(R.string.w_tomorrow_prefix)) else Logos(s, 16)
         }
     }
 }
@@ -234,12 +238,13 @@ private fun Small(data: PriceData, grade: String) {
 
 @Composable
 private fun Tall(data: PriceData, grades: List<String>) {
+    val c = LocalContext.current
     Column(GlanceModifier.fillMaxSize().padding(horizontal = 9.dp, vertical = 9.dp)) {
         grades.forEachIndexed { i, g ->
             if (i > 0) Divider()
             Column(GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
                 val s = data.summary(g)
-                Label(Catalog.gradeName(g), 10.sp)
+                Label(Catalog.gradeName(c, g), 10.sp)
                 if (s == null) {
                     Label("–")
                 } else {
@@ -260,16 +265,17 @@ private fun ColumnScope.Divider() {
 
 @Composable
 private fun Wide(data: PriceData, grades: List<String>, width: androidx.compose.ui.unit.Dp) {
+    val c = LocalContext.current
     val shown = if (width < 250.dp) grades.take(2) else grades
     Column(GlanceModifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "⛽ ราคาน้ำมัน กทม. · " + Format.shortDate(data.updatedAt),
+                c.getString(R.string.w_wide_title, Format.shortDate(c, data.updatedAt)),
                 style = TextStyle(color = C.sub, fontSize = 11.sp, fontWeight = FontWeight.Bold),
                 maxLines = 1,
                 modifier = GlanceModifier.defaultWeight(),
             )
-            Label("อัปเดต " + Format.time(data.updatedAt), 10.sp)
+            Label(c.getString(R.string.w_updated, Format.time(data.updatedAt)), 10.sp)
             RefreshButton()
         }
         Spacer(GlanceModifier.height(3.dp))
@@ -278,8 +284,8 @@ private fun Wide(data: PriceData, grades: List<String>, width: androidx.compose.
                 if (i > 0) Spacer(GlanceModifier.width(1.dp).height(36.dp).background(C.line))
                 Column(GlanceModifier.defaultWeight().padding(start = if (i > 0) 10.dp else 0.dp)) {
                     val s = data.summary(g)
-                    val cheapLabel = if (s != null && !s.allSame && s.brandCount > 1) " · ถูกสุด" else ""
-                    Label(Catalog.gradeName(g) + cheapLabel, 10.sp)
+                    val cheapLabel = if (s != null && !s.allSame && s.brandCount > 1) c.getString(R.string.w_cheapest_suffix) else ""
+                    Label(Catalog.gradeName(c, g) + cheapLabel, 10.sp)
                     if (s == null) {
                         Label("–")
                     } else {
@@ -299,25 +305,26 @@ private fun Wide(data: PriceData, grades: List<String>, width: androidx.compose.
 
 @Composable
 private fun Table(data: PriceData, grades: List<String>, brands: List<String>) {
+    val c = LocalContext.current
     // ราคาต่ำสุดของแต่ละเกรดในยี่ห้อที่เลือก ใช้ไฮไลต์สีเขียว
     val best = grades.associateWith { g -> data.summary(g, brands) }
     Column(GlanceModifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 9.dp)) {
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "⛽ เทียบราคา · " + Format.shortDate(data.updatedAt),
+                c.getString(R.string.w_table_title, Format.shortDate(c, data.updatedAt)),
                 style = TextStyle(color = C.text, fontSize = 12.sp, fontWeight = FontWeight.Bold),
                 maxLines = 1,
                 modifier = GlanceModifier.defaultWeight(),
             )
-            Label("อัปเดต " + Format.time(data.updatedAt), 10.sp)
+            Label(c.getString(R.string.w_updated, Format.time(data.updatedAt)), 10.sp)
             RefreshButton()
         }
         Spacer(GlanceModifier.height(3.dp))
         // หัวตาราง
         Row(GlanceModifier.fillMaxWidth()) {
-            Label("ยี่ห้อ", 10.sp)
+            Label(c.getString(R.string.w_col_brand), 10.sp)
             Spacer(GlanceModifier.defaultWeight())
-            grades.forEach { g -> HeaderCell(Catalog.gradeShort(g)) }
+            grades.forEach { g -> HeaderCell(Catalog.gradeShort(c, g)) }
         }
         brands.forEach { bid ->
             Spacer(GlanceModifier.fillMaxWidth().height(1.dp).background(C.line))
@@ -329,7 +336,7 @@ private fun Table(data: PriceData, grades: List<String>, brands: List<String>) {
                         modifier = GlanceModifier.size(20.dp).cornerRadius(5.dp),
                     )
                     Spacer(GlanceModifier.width(6.dp))
-                    Text(Catalog.brandName(bid), style = TextStyle(color = C.text, fontSize = 13.sp), maxLines = 1)
+                    Text(Catalog.brandName(c, bid), style = TextStyle(color = C.text, fontSize = 13.sp), maxLines = 1)
                 }
                 grades.forEach { g ->
                     val p = data.brand(bid)?.products?.firstOrNull { it.grade == g }?.price
@@ -353,7 +360,7 @@ private fun Table(data: PriceData, grades: List<String>, brands: List<String>) {
         }
         Spacer(GlanceModifier.height(2.dp))
         Text(
-            tomorrowLine(data),
+            tomorrowLine(c, data),
             style = TextStyle(color = C.sub, fontSize = 10.sp),
             maxLines = 1,
         )
@@ -390,13 +397,13 @@ private fun HeaderText(t: String) {
 
 private val CELL_WIDTH = 80.dp
 
-private fun tomorrowLine(data: PriceData): String {
-    val t = data.tomorrow ?: return "สีเขียว = ถูกสุด"
+private fun tomorrowLine(c: Context, data: PriceData): String {
+    val t = data.tomorrow ?: return c.getString(R.string.w_legend)
     val changed = t.changes.filter { kotlin.math.abs(it.diff) > 0.001 }
-    if (!t.hasChange || changed.isEmpty()) return "พรุ่งนี้: ราคาคงที่ · สีเขียว = ถูกสุด"
-    return "พรุ่งนี้: " + changed.groupBy { it.diff }.entries.joinToString(" · ") { (d, cs) ->
-        cs.joinToString(", ") { Catalog.gradeShort(it.grade) } + " " + Format.diff(d)
-    }
+    if (!t.hasChange || changed.isEmpty()) return c.getString(R.string.w_tomorrow_same)
+    return c.getString(R.string.w_tomorrow_line, changed.groupBy { it.diff }.entries.joinToString(" · ") { (d, cs) ->
+        cs.joinToString(", ") { Catalog.gradeShort(c, it.grade) } + " " + Format.diff(c, d)
+    })
 }
 
 // ------------------------------------------------------------ receivers: 4 แบบในหน้าเลือก widget (ใช้ widget ตัวเดียวกัน ปรับตามขนาด)
