@@ -51,10 +51,10 @@
 
     <string name="w_loading">กำลังโหลดราคา…</string>
     <string name="w_no_data">ไม่มีข้อมูล</string>
-    <string name="w_tomorrow_prefix">พรุ่งนี้ </string>
+    <string name="w_tomorrow_prefix">"พรุ่งนี้ "</string>
     <string name="w_wide_title">⛽ ราคาน้ำมัน กทม. · %s</string>
     <string name="w_updated">อัปเดต %s</string>
-    <string name="w_cheapest_suffix"> · ถูกสุด</string>
+    <string name="w_cheapest_suffix">" · ถูกสุด"</string>
     <string name="w_table_title">⛽ เทียบราคา · %s</string>
     <string name="w_col_brand">ยี่ห้อ</string>
     <string name="w_tomorrow_same">พรุ่งนี้: ราคาคงที่ · สีเขียว = ถูกสุด</string>
@@ -67,7 +67,7 @@
     <string name="m_no_internet">ไม่มีอินเทอร์เน็ต</string>
     <string name="m_all">ทั้งหมด</string>
     <string name="m_region">ราคาขายปลีก กรุงเทพฯ</string>
-    <string name="m_effective"> · มีผล %s</string>
+    <string name="m_effective">" · มีผล %s"</string>
     <string name="m_updated">อัปเดตข้อมูล %s</string>
     <string name="m_tmr_same">พรุ่งนี้ราคาคงที่</string>
     <string name="m_tmr_up">พรุ่งนี้ขึ้นราคา · เติมวันนี้คุ้มกว่า</string>
@@ -76,7 +76,7 @@
     <string name="m_tmr_source">อ้างอิงประกาศของบางจาก%s · มีผล 05:00 น.</string>
     <string name="m_tomorrow_diff">พรุ่งนี้ %s</string>
     <string name="m_same_all">ราคาเท่ากันทุกยี่ห้อ</string>
-    <string name="m_stale"> (ข้อมูลเก่า)</string>
+    <string name="m_stale">" (ข้อมูลเก่า)"</string>
     <string name="m_cheapest">ถูกสุด</string>
     <string name="m_find_title">หาปั๊มใกล้ฉัน</string>
     <string name="m_find_hint">กดโลโก้เพื่อเปิด Google Maps</string>

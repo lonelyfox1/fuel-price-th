@@ -185,6 +185,7 @@ private fun DiffChip(diff: Double?, prefix: String = "") {
 private fun Logos(summary: GradeSummary, size: Int, max: Int = 3) {
     if (summary.allSame) return
     Row(verticalAlignment = Alignment.CenterVertically) {
+        val extra = summary.cheapest.size - max
         summary.cheapest.take(max).forEachIndexed { i, b ->
             if (i > 0) Spacer(GlanceModifier.width(2.dp))
             Image(
@@ -192,6 +193,10 @@ private fun Logos(summary: GradeSummary, size: Int, max: Int = 3) {
                 contentDescription = b.name,
                 modifier = GlanceModifier.size(size.dp).cornerRadius((size / 4).dp),
             )
+        }
+        if (extra > 0) {
+            Spacer(GlanceModifier.width(2.dp))
+            Text("+$extra", style = TextStyle(color = C.sub, fontSize = 10.sp, fontWeight = FontWeight.Bold), maxLines = 1)
         }
     }
 }
@@ -221,8 +226,8 @@ private fun RefreshButton() {
 private fun Small(data: PriceData, grade: String) {
     val c = LocalContext.current
     val s = data.summary(grade)
-    Column(GlanceModifier.fillMaxSize().padding(10.dp), verticalAlignment = Alignment.Top) {
-        Label(Catalog.gradeName(c, grade), 10.sp)
+    Column(GlanceModifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 10.dp), verticalAlignment = Alignment.Top) {
+        Label(fitName(c, grade), 10.sp)
         Spacer(GlanceModifier.defaultWeight())
         if (s == null) {
             Label(c.getString(R.string.w_no_data))
@@ -244,7 +249,7 @@ private fun Tall(data: PriceData, grades: List<String>) {
             if (i > 0) Divider()
             Column(GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
                 val s = data.summary(g)
-                Label(Catalog.gradeName(c, g), 10.sp)
+                Label(fitName(c, g), 10.sp)
                 if (s == null) {
                     Label("–")
                 } else {
@@ -285,14 +290,14 @@ private fun Wide(data: PriceData, grades: List<String>, width: androidx.compose.
                 Column(GlanceModifier.defaultWeight().padding(start = if (i > 0) 10.dp else 0.dp)) {
                     val s = data.summary(g)
                     val cheapLabel = if (s != null && !s.allSame && s.brandCount > 1) c.getString(R.string.w_cheapest_suffix) else ""
-                    Label(Catalog.gradeName(c, g) + cheapLabel, 10.sp)
+                    Label(fitName(c, g) + cheapLabel, 10.sp)
                     if (s == null) {
                         Label("–")
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Price(s.minPrice, 20.sp)
                             Spacer(GlanceModifier.width(5.dp))
-                            if (!s.allSame && s.brandCount > 1) Logos(s, 18) else DiffChip(s.tomorrowDiff)
+                            if (!s.allSame && s.brandCount > 1) Logos(s, 18, max = 2) else DiffChip(s.tomorrowDiff)
                         }
                     }
                 }
@@ -326,34 +331,37 @@ private fun Table(data: PriceData, grades: List<String>, brands: List<String>) {
             Spacer(GlanceModifier.defaultWeight())
             grades.forEach { g -> HeaderCell(Catalog.gradeShort(c, g)) }
         }
-        brands.forEach { bid ->
-            Spacer(GlanceModifier.fillMaxWidth().height(1.dp).background(C.line))
-            Row(GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
-                Row(GlanceModifier.defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
-                    Image(
-                        provider = ImageProvider(Catalog.logo(bid)),
-                        contentDescription = null,
-                        modifier = GlanceModifier.size(20.dp).cornerRadius(5.dp),
-                    )
-                    Spacer(GlanceModifier.width(6.dp))
-                    Text(Catalog.brandName(c, bid), style = TextStyle(color = C.text, fontSize = 13.sp), maxLines = 1)
-                }
-                grades.forEach { g ->
-                    val p = data.brand(bid)?.products?.firstOrNull { it.grade == g }?.price
-                    val s = best[g]
-                    val isBest = p != null && s != null && !s.allSame && s.brandCount > 1 && p <= s.minPrice + 0.001
-                    Cell(isBest) {
-                        Text(
-                            if (p == null) "–" else Format.price(p),
-                            style = TextStyle(
-                                color = if (isBest) C.best else if (p == null) C.sub else C.text,
-                                fontSize = 13.sp,
-                                fontWeight = if (isBest) FontWeight.Bold else FontWeight.Normal,
-                                textAlign = TextAlign.End,
-                            ),
-                            maxLines = 1,
-                            modifier = GlanceModifier.fillMaxWidth(),
+        // แถวยี่ห้ออยู่ใน Column ย่อย: Glance วางลูกได้ไม่เกิน 10 ชิ้นต่อ Column
+        Column(GlanceModifier.fillMaxWidth().defaultWeight()) {
+            brands.forEach { bid ->
+                Spacer(GlanceModifier.fillMaxWidth().height(1.dp).background(C.line))
+                Row(GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
+                    Row(GlanceModifier.defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
+                        Image(
+                            provider = ImageProvider(Catalog.logo(bid)),
+                            contentDescription = null,
+                            modifier = GlanceModifier.size(20.dp).cornerRadius(5.dp),
                         )
+                        Spacer(GlanceModifier.width(6.dp))
+                        Text(Catalog.brandName(c, bid), style = TextStyle(color = C.text, fontSize = 13.sp), maxLines = 1)
+                    }
+                    grades.forEach { g ->
+                        val p = data.brand(bid)?.products?.firstOrNull { it.grade == g }?.price
+                        val s = best[g]
+                        val isBest = p != null && s != null && !s.allSame && s.brandCount > 1 && p <= s.minPrice + 0.001
+                        Cell(isBest) {
+                            Text(
+                                if (p == null) "–" else Format.price(p),
+                                style = TextStyle(
+                                    color = if (isBest) C.best else if (p == null) C.sub else C.text,
+                                    fontSize = 13.sp,
+                                    fontWeight = if (isBest) FontWeight.Bold else FontWeight.Normal,
+                                    textAlign = TextAlign.End,
+                                ),
+                                maxLines = 1,
+                                modifier = GlanceModifier.fillMaxWidth(),
+                            )
+                        }
                     }
                 }
             }
@@ -396,6 +404,15 @@ private fun HeaderText(t: String) {
 }
 
 private val CELL_WIDTH = 80.dp
+
+/** สระ/วรรณยุกต์ไทยที่ไม่กินความกว้าง */
+private val THAI_MARKS = Regex("[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]")
+
+/** ชื่อเต็มถ้าสั้นพอสำหรับ widget แคบ ไม่งั้นใช้ชื่อย่อ */
+private fun fitName(c: Context, grade: String): String {
+    val full = Catalog.gradeName(c, grade)
+    return if (full.replace(THAI_MARKS, "").length <= 12) full else Catalog.gradeShort(c, grade)
+}
 
 private fun tomorrowLine(c: Context, data: PriceData): String {
     val t = data.tomorrow ?: return c.getString(R.string.w_legend)

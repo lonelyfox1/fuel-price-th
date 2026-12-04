@@ -45,16 +45,16 @@
     <bool name="buddhist_year">false</bool>
     <string name="diff_up">▲ %s</string>
     <string name="diff_down">▼ %s</string>
-    <string name="diff_same">No change</string>
+    <string name="diff_same">Steady</string>
     <string name="unit_litre">THB/L</string>
     <string name="unit_kg">THB/kg</string>
 
     <string name="w_loading">Loading prices…</string>
     <string name="w_no_data">No data</string>
-    <string name="w_tomorrow_prefix">Tmrw </string>
+    <string name="w_tomorrow_prefix">"Tmrw "</string>
     <string name="w_wide_title">⛽ Bangkok fuel · %s</string>
     <string name="w_updated">Updated %s</string>
-    <string name="w_cheapest_suffix"> · cheapest</string>
+    <string name="w_cheapest_suffix">" · lowest"</string>
     <string name="w_table_title">⛽ Compare · %s</string>
     <string name="w_col_brand">Brand</string>
     <string name="w_tomorrow_same">Tomorrow: no change · green = cheapest</string>
@@ -67,7 +67,7 @@
     <string name="m_no_internet">no internet</string>
     <string name="m_all">All</string>
     <string name="m_region">Bangkok retail prices</string>
-    <string name="m_effective"> · effective %s</string>
+    <string name="m_effective">" · effective %s"</string>
     <string name="m_updated">Updated %s</string>
     <string name="m_tmr_same">No price change tomorrow</string>
     <string name="m_tmr_up">Prices rise tomorrow · fill up today</string>
@@ -76,7 +76,7 @@
     <string name="m_tmr_source">Based on Bangchak\'s announcement%s · effective 05:00</string>
     <string name="m_tomorrow_diff">Tomorrow %s</string>
     <string name="m_same_all">Same price at every brand</string>
-    <string name="m_stale"> (old data)</string>
+    <string name="m_stale">" (old data)"</string>
     <string name="m_cheapest">Cheapest</string>
     <string name="m_find_title">Find a station nearby</string>
     <string name="m_find_hint">Tap a logo to open Google Maps</string>
