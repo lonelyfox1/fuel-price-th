@@ -1,0 +1,43 @@
+name: อัปเดตราคาน้ำมัน
+
+on:
+  schedule:
+    # เวลาเป็น UTC (ไทย = UTC+7)
+    - cron: "17 22 * * *" # 05:17 ไทย  หลังราคาใหม่มีผล
+    - cron: "43 4 * * *"  # 11:43 ไทย
+    - cron: "23 10 * * *" # 17:23 ไทย
+    - cron: "37 12 * * *" # 19:37 ไทย  ช่วงที่มักประกาศราคาพรุ่งนี้
+    - cron: "27 14 * * *" # 21:27 ไทย
+  workflow_dispatch: {} # กดรันเองได้จากแท็บ Actions
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-prices
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ทดสอบตัวอ่านข้อมูล
+        run: python3 -m unittest discover -s scraper/tests
+
+      - name: ดึงราคา
+        run: python3 scraper/fetch_prices.py
+
+      - name: บันทึกผลเข้า repo
+        run: |
+          git config user.name "fuel-price-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "ไม่มีอะไรเปลี่ยน"
+          else
+            git commit -m "อัปเดตราคา $(TZ=Asia/Bangkok date '+%Y-%m-%d %H:%M')"
+            git push
+          fi

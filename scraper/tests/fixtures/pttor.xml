@@ -1,0 +1,53 @@
+<?xml version='1.0' encoding='utf-8'?>
+<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:xsi="https://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="https://www.w3.org/2001/XMLSchema">
+  <soap:Body>
+    <CurrentOilPriceResponse xmlns="http://www.pttor.com">
+      <CurrentOilPriceResult>&lt;PTTOR_DS&gt;
+                &lt;FUEL&gt;
+                    &lt;PRICE_DATE&gt;2026-12-03T05:00&lt;/PRICE_DATE&gt;
+                    &lt;PRODUCT&gt;Diesel B20&lt;/PRODUCT&gt;
+                    &lt;PRICE&gt;32.90&lt;/PRICE&gt;
+                &lt;/FUEL&gt;
+                &lt;FUEL&gt;
+                    &lt;PRICE_DATE&gt;2026-12-03T05:00&lt;/PRICE_DATE&gt;
+                    &lt;PRODUCT&gt;Diesel&lt;/PRODUCT&gt;
+                    &lt;PRICE&gt;39.34&lt;/PRICE&gt;
+                &lt;/FUEL&gt;
+                &lt;FUEL&gt;
+                    &lt;PRICE_DATE&gt;2026-12-03T05:00&lt;/PRICE_DATE&gt;
+                    &lt;PRODUCT&gt;Gasohol E20&lt;/PRODUCT&gt;
+                    &lt;PRICE&gt;29.60&lt;/PRICE&gt;
+                &lt;/FUEL&gt;
+                &lt;FUEL&gt;
+                    &lt;PRICE_DATE&gt;2026-12-03T05:00&lt;/PRICE_DATE&gt;
+                    &lt;PRODUCT&gt;Gasohol 91&lt;/PRODUCT&gt;
+                    &lt;PRICE&gt;37.82&lt;/PRICE&gt;
+                &lt;/FUEL&gt;
+                &lt;FUEL&gt;
+                    &lt;PRICE_DATE&gt;2026-12-03T05:00&lt;/PRICE_DATE&gt;
+                    &lt;PRODUCT&gt;Gasohol 95&lt;/PRODUCT&gt;
+                    &lt;PRICE&gt;38.19&lt;/PRICE&gt;
+                &lt;/FUEL&gt;
+                &lt;FUEL&gt;
+                    &lt;PRICE_DATE&gt;2026-12-03T05:00&lt;/PRICE_DATE&gt;
+                    &lt;PRODUCT&gt;Gasoline 95&lt;/PRODUCT&gt;
+                    &lt;PRICE&gt;47.68&lt;/PRICE&gt;
+                &lt;/FUEL&gt;
+                &lt;FUEL&gt;
+                    &lt;PRICE_DATE&gt;2026-12-03T05:00&lt;/PRICE_DATE&gt;
+                    &lt;PRODUCT&gt;Super Power GSH95&lt;/PRODUCT&gt;
+                    &lt;PRICE&gt;47.05&lt;/PRICE&gt;
+                &lt;/FUEL&gt;
+                &lt;FUEL&gt;
+                    &lt;PRICE_DATE&gt;2026-12-03T05:00&lt;/PRICE_DATE&gt;
+                    &lt;PRODUCT&gt;Premium Diesel&lt;/PRODUCT&gt;
+                    &lt;PRICE&gt;49.05&lt;/PRICE&gt;
+                &lt;/FUEL&gt;
+                &lt;FUEL&gt;
+                    &lt;PRICE_DATE&gt;2026-12-03T05:00&lt;/PRICE_DATE&gt;
+                    &lt;PRODUCT&gt;Super Power X99&lt;/PRODUCT&gt;
+                    &lt;PRICE&gt;49.05&lt;/PRICE&gt;
+                &lt;/FUEL&gt;&lt;/PTTOR_DS&gt;</CurrentOilPriceResult>
+    </CurrentOilPriceResponse>
+  </soap:Body>
+</soap:Envelope>

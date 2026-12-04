@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.DS_Store
+# Android (ช่วงที่ 2)
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+*.keystore
+*.jks
