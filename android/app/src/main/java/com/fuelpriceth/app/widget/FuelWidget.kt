@@ -130,18 +130,21 @@ private fun Content(data: PriceData?, grades: List<String>, brands: List<String>
         contentAlignment = Alignment.BottomEnd,
     ) {
         // ภาพพื้นหลัง: กลางวัน = ตู้จ่ายน้ำมัน, กลางคืน = รถบนถนน (เปลี่ยนตาม drawable-night)
-        val art = when (layout) {
-            Layout.SMALL -> 46.dp
-            Layout.TALL -> 54.dp
-            Layout.WIDE -> 84.dp
-            Layout.TABLE -> 110.dp
+        // วางเป็นแถบเล็กมุมขวาล่าง ในพื้นที่ว่างใต้ตัวเลข ไม่ให้ทับราคา/โลโก้ (1×1 ไม่มีที่ว่างจึงไม่ใส่)
+        val artHeight = when (layout) {
+            Layout.SMALL -> null
+            Layout.TALL -> 14.dp
+            Layout.WIDE -> 18.dp
+            Layout.TABLE -> 20.dp
         }
-        Image(
-            provider = ImageProvider(R.drawable.widget_art),
-            contentDescription = null,
-            modifier = GlanceModifier.size(art),
-            contentScale = ContentScale.Fit,
-        )
+        if (artHeight != null) {
+            Image(
+                provider = ImageProvider(R.drawable.widget_art),
+                contentDescription = null,
+                modifier = GlanceModifier.width(artHeight * 2).height(artHeight).padding(end = 6.dp, bottom = 2.dp),
+                contentScale = ContentScale.Fit,
+            )
+        }
         if (data == null) {
             Box(GlanceModifier.fillMaxSize().padding(10.dp), contentAlignment = Alignment.Center) {
                 Text("กำลังโหลดราคา…", style = TextStyle(color = C.sub, fontSize = 12.sp))
@@ -301,7 +304,7 @@ private fun Table(data: PriceData, grades: List<String>, brands: List<String>) {
     Column(GlanceModifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 9.dp)) {
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "⛽ เทียบราคา · " + Format.date(data.effectiveDate),
+                "⛽ เทียบราคา · " + Format.shortDate(data.updatedAt),
                 style = TextStyle(color = C.text, fontSize = 12.sp, fontWeight = FontWeight.Bold),
                 maxLines = 1,
                 modifier = GlanceModifier.defaultWeight(),
@@ -314,7 +317,7 @@ private fun Table(data: PriceData, grades: List<String>, brands: List<String>) {
         Row(GlanceModifier.fillMaxWidth()) {
             Label("ยี่ห้อ", 10.sp)
             Spacer(GlanceModifier.defaultWeight())
-            grades.forEach { g -> Cell { HeaderText(Catalog.gradeShort(g)) } }
+            grades.forEach { g -> HeaderCell(Catalog.gradeShort(g)) }
         }
         brands.forEach { bid ->
             Spacer(GlanceModifier.fillMaxWidth().height(1.dp).background(C.line))
@@ -361,12 +364,18 @@ private fun Table(data: PriceData, grades: List<String>, brands: List<String>) {
 private fun RowScope.Cell(highlight: Boolean = false, content: @Composable () -> Unit) {
     Box(
         modifier = GlanceModifier
-            .width(78.dp)
+            .width(CELL_WIDTH)
             .fillMaxHeight()
             .let { if (highlight) it.background(C.bestBg).cornerRadius(6.dp) else it }
             .padding(horizontal = 5.dp),
         contentAlignment = Alignment.CenterEnd,
     ) { content() }
+}
+
+/** หัวคอลัมน์: ความสูงตามตัวหนังสือ (ห้าม fillMaxHeight ไม่งั้นหัวตารางจะกินพื้นที่แถวทั้งหมด) */
+@Composable
+private fun HeaderCell(t: String) {
+    Box(GlanceModifier.width(CELL_WIDTH).padding(horizontal = 5.dp), contentAlignment = Alignment.CenterEnd) { HeaderText(t) }
 }
 
 @Composable
@@ -378,6 +387,8 @@ private fun HeaderText(t: String) {
         modifier = GlanceModifier.fillMaxWidth(),
     )
 }
+
+private val CELL_WIDTH = 80.dp
 
 private fun tomorrowLine(data: PriceData): String {
     val t = data.tomorrow ?: return "สีเขียว = ถูกสุด"
