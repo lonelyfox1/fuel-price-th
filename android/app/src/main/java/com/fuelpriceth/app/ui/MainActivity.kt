@@ -44,6 +44,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -58,6 +60,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -72,7 +75,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import androidx.glance.appwidget.updateAll
 import com.fuelpriceth.app.R
 import com.fuelpriceth.app.data.Catalog
 import com.fuelpriceth.app.data.Format
@@ -81,7 +83,6 @@ import com.fuelpriceth.app.data.Repository
 import com.fuelpriceth.app.work.Notifier
 import com.fuelpriceth.app.work.RefreshWorker
 import com.fuelpriceth.app.work.Settings
-import com.fuelpriceth.app.widget.FuelWidget
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -108,6 +109,8 @@ fun AppTheme(content: @Composable () -> Unit) {
 private val Green = Color(0xFF1A7F37)
 private val Red = Color(0xFFC62828)
 
+enum class Tab { PRICES, STATIONS, SETTINGS }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MainScreen() {
@@ -116,8 +119,10 @@ private fun MainScreen() {
     var data by remember { mutableStateOf(repo.cached()) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    var filter by remember { mutableStateOf<String?>(null) }
+    var grades by remember { mutableStateOf(Settings.grades(ctx).toSet()) }
     var notifyOn by remember { mutableStateOf(Settings.notifyEnabled(ctx)) }
+    var tab by rememberSaveable { mutableStateOf(Tab.PRICES) }
+    val stations = remember { StationState(ctx) }
     val scope = rememberCoroutineScope()
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -134,7 +139,6 @@ private fun MainScreen() {
             try {
                 val d = repo.refresh()
                 data = d
-                FuelWidget().updateAll(ctx)
                 Notifier.maybeNotify(ctx, d)
             } catch (e: Exception) {
                 error = ctx.getString(R.string.m_error, e.message ?: ctx.getString(R.string.m_no_internet))
@@ -157,47 +161,93 @@ private fun MainScreen() {
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.m_title), fontWeight = FontWeight.Bold) },
-                actions = { TextButton(onClick = { refresh() }, enabled = !loading) { Text(stringResource(R.string.m_refresh)) } },
+                actions = {
+                    if (tab == Tab.PRICES) TextButton(onClick = { refresh() }, enabled = !loading) { Text(stringResource(R.string.m_refresh)) }
+                },
             )
+        },
+        bottomBar = {
+            NavigationBar {
+                listOf(
+                    Triple(Tab.PRICES, "⛽", R.string.tab_prices),
+                    Triple(Tab.STATIONS, "📍", R.string.tab_stations),
+                    Triple(Tab.SETTINGS, "⚙️", R.string.tab_settings),
+                ).forEach { (t, icon, label) ->
+                    NavigationBarItem(
+                        selected = tab == t,
+                        onClick = { tab = t },
+                        icon = { Text(icon, fontSize = 20.sp) },
+                        label = { Text(stringResource(label)) },
+                    )
+                }
+            }
         },
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
-            if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-            val d = data
-            if (d == null) {
-                Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                    Text(error ?: stringResource(R.string.w_loading), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            when (tab) {
+                Tab.PRICES -> PricesTab(data, loading, error, grades) { g ->
+                    grades = g
+                    Settings.setGrades(ctx, g)
                 }
-                return@Column
-            }
-            val gradeIds = Catalog.GRADE_IDS.filter { g -> d.offers(g).isNotEmpty() }
-            LazyColumn(
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                item { Header(d, error) }
-                item { TomorrowCard(d) }
-                item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        item { FilterChip(selected = filter == null, onClick = { filter = null }, label = { Text(stringResource(R.string.m_all)) }) }
-                        items(gradeIds) { g ->
-                            FilterChip(selected = filter == g, onClick = { filter = g }, label = { Text(Catalog.gradeName(ctx, g)) })
+                Tab.STATIONS -> StationsTab(stations, data, grades)
+                Tab.SETTINGS -> LazyColumn(
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    item {
+                        SettingsCard(notifyOn) { on ->
+                            notifyOn = on
+                            Settings.setNotifyEnabled(ctx, on)
+                            if (on && Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
                         }
                     }
+                    item { LanguageCard() }
+                    item { Footer(showVersion = true) }
                 }
-                items(gradeIds.filter { filter == null || it == filter }) { g -> GradeCard(d, g) }
-                item { FindStationCard() }
-                item {
-                    SettingsCard(notifyOn) { on ->
-                        notifyOn = on
-                        Settings.setNotifyEnabled(ctx, on)
-                        if (on && Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    }
-                }
-                item { LanguageCard() }
-                item { Footer(d) }
             }
         }
+    }
+}
+
+@Composable
+private fun PricesTab(data: PriceData?, loading: Boolean, error: String?, selected: Set<String>, onSelect: (Set<String>) -> Unit) {
+    val ctx = LocalContext.current
+    if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+    val d = data
+    if (d == null) {
+        Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+            Text(error ?: stringResource(R.string.m_loading), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        return
+    }
+    val gradeIds = Catalog.GRADE_IDS.filter { g -> d.offers(g).isNotEmpty() }
+    // เกรดที่เลือกไว้แต่วันนี้ไม่มีข้อมูล ไม่นับ ถ้าไม่เหลือเลยให้แสดงทั้งหมด
+    val shown = gradeIds.filter { it in selected }.ifEmpty { gradeIds }
+    LazyColumn(
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item { Header(d, error) }
+        item { TomorrowCard(d) }
+        item {
+            Column {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item {
+                        FilterChip(selected = selected.isEmpty(), onClick = { onSelect(emptySet()) }, label = { Text(stringResource(R.string.m_all)) })
+                    }
+                    items(gradeIds) { g ->
+                        FilterChip(
+                            selected = g in selected,
+                            onClick = { onSelect(if (g in selected) selected - g else selected + g) },
+                            label = { Text(Catalog.gradeName(ctx, g)) },
+                        )
+                    }
+                }
+                Text(stringResource(R.string.m_grades_hint), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        items(shown, key = { it }) { g -> GradeCard(d, g) }
+        item { Footer(showVersion = false) }
     }
 }
 
@@ -262,7 +312,7 @@ private fun TomorrowCard(d: PriceData) {
 }
 
 @Composable
-private fun Logo(brandId: String, size: Int = 32) {
+internal fun Logo(brandId: String, size: Int = 32) {
     val ctx = LocalContext.current
     Image(
         painterResource(Catalog.logo(brandId)),
@@ -338,31 +388,7 @@ private fun GradeCard(d: PriceData, gradeId: String) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun FindStationCard() {
-    val ctx = LocalContext.current
-    Card {
-        Column(Modifier.fillMaxWidth().padding(14.dp)) {
-            Text(stringResource(R.string.m_find_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(stringResource(R.string.m_find_hint), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(10.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Catalog.BRAND_IDS.forEach { b ->
-                    Column(
-                        Modifier.clip(RoundedCornerShape(12.dp)).clickable { openMaps(ctx, Catalog.mapsQuery(ctx, b)) }.padding(6.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Logo(b, 44)
-                        Text(Catalog.brandName(ctx, b), fontSize = 12.sp)
-                    }
-                }
-            }
-        }
-    }
-}
-
-private fun openMaps(ctx: Context, query: String) {
+internal fun openMaps(ctx: Context, query: String) {
     val geo = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(query)))
     try {
         ctx.startActivity(geo)
@@ -384,19 +410,23 @@ private fun SettingsCard(notifyOn: Boolean, onChange: (Boolean) -> Unit) {
     }
 }
 
+/** หน้าราคา: คำเตือนว่าราคาอาจต่างจากหน้าปั๊ม · หน้าตั้งค่า: แหล่งข้อมูลและเวอร์ชัน */
 @Composable
-private fun Footer(d: PriceData) {
+private fun Footer(showVersion: Boolean) {
     val ctx = LocalContext.current
     val version = remember {
         try {
-            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName
+            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: ""
         } catch (_: Exception) {
             ""
         }
     }
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(stringResource(R.string.m_disclaimer), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(stringResource(R.string.m_source, version ?: ""), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (showVersion) {
+            Text(stringResource(R.string.m_source, version), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            Text(stringResource(R.string.m_disclaimer), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
@@ -420,7 +450,7 @@ private fun LanguageCard() {
                         selected = selected,
                         onClick = {
                             current = tag
-                            // ระบบจะสร้างหน้าจอใหม่เป็นภาษาที่เลือก แล้ว widget จะอัปเดตตอนดึงราคารอบถัดไป
+                            // ระบบจะสร้างหน้าจอใหม่เป็นภาษาที่เลือก
                             lm.applicationLocales = if (tag.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag)
                         },
                         label = { Text(label) },

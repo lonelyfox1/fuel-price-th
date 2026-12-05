@@ -1,0 +1,270 @@
+package com.fuelpriceth.app.ui
+
+import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import com.fuelpriceth.app.R
+import com.fuelpriceth.app.data.Catalog
+import com.fuelpriceth.app.data.Format
+import com.fuelpriceth.app.data.LocationHelper
+import com.fuelpriceth.app.data.PriceData
+import com.fuelpriceth.app.data.Station
+import com.fuelpriceth.app.data.StationFinder
+import com.fuelpriceth.app.work.Settings
+import kotlinx.coroutines.launch
+
+/** สถานะหน้าหาปั๊ม เก็บไว้ระดับหน้าจอหลัก ผลค้นหาจึงไม่หายตอนสลับแท็บ */
+class StationState(context: Context) {
+    var brands by mutableStateOf(Settings.stationBrands(context).toSet())
+    var radiusKm by mutableStateOf(Settings.radiusKm(context))
+    var status by mutableStateOf<Int?>(null) // R.string.s_locating / s_searching ระหว่างค้นหา
+    var error by mutableStateOf<String?>(null)
+    var results by mutableStateOf<List<Station>?>(null) // ทุกยี่ห้อ กรองตอนแสดง
+    var searchedKm by mutableStateOf(0)
+}
+
+private val RADII = listOf(2, 5, 10, 20)
+private const val MAX_ROWS = 60
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun StationsTab(st: StationState, data: PriceData?, grades: Set<String>) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    fun search() {
+        if (st.status != null) return
+        scope.launch {
+            st.error = null
+            try {
+                st.status = R.string.s_locating
+                val loc = LocationHelper.current(ctx)
+                if (loc == null) {
+                    st.error = ctx.getString(R.string.s_no_location)
+                    return@launch
+                }
+                st.status = R.string.s_searching
+                val km = st.radiusKm
+                st.results = StationFinder.nearby(loc.latitude, loc.longitude, km * 1000)
+                st.searchedKm = km
+            } catch (e: Exception) {
+                st.error = ctx.getString(R.string.s_error, e.message ?: e.javaClass.simpleName)
+            } finally {
+                st.status = null
+            }
+        }
+    }
+
+    val locationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
+        if (res.values.any { it }) search() else st.error = ctx.getString(R.string.s_no_permission)
+    }
+
+    fun onSearchClick() {
+        val granted = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+            .any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }
+        if (granted) {
+            search()
+        } else {
+            locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+        }
+    }
+
+    val shown = st.results?.filter { st.brands.isEmpty() || it.brandId in st.brands }
+    // ราคาที่แสดงใต้ชื่อปั๊ม: ชนิดที่เลือกไว้ในหน้าราคา หรือชนิดยอดนิยมถ้ายังไม่ได้เลือก
+    val priceGrades = Catalog.GRADE_IDS.filter { it in grades }.ifEmpty { Catalog.DEFAULT_GRADES }
+
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            Card {
+                Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Text(stringResource(R.string.s_brands), fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(8.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Catalog.BRAND_IDS.forEach { b ->
+                            FilterChip(
+                                selected = b in st.brands,
+                                onClick = {
+                                    st.brands = if (b in st.brands) st.brands - b else st.brands + b
+                                    Settings.setStationBrands(ctx, st.brands)
+                                },
+                                leadingIcon = { Logo(b, 22) },
+                                label = { Text(Catalog.brandName(ctx, b)) },
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Text(stringResource(R.string.s_radius), fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(4.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        RADII.forEach { km ->
+                            FilterChip(
+                                selected = st.radiusKm == km,
+                                onClick = {
+                                    st.radiusKm = km
+                                    Settings.setRadiusKm(ctx, km)
+                                },
+                                label = { Text(stringResource(R.string.s_km, km)) },
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Button(onClick = { onSearchClick() }, enabled = st.status == null, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.s_search))
+                    }
+                }
+            }
+        }
+
+        st.status?.let { s ->
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text(stringResource(s))
+                }
+            }
+        }
+        st.error?.let { e -> item { Text(e, color = MaterialTheme.colorScheme.error) } }
+
+        if (shown != null && st.status == null) {
+            item {
+                Column {
+                    Text(
+                        if (shown.isEmpty()) stringResource(R.string.s_none, st.searchedKm)
+                        else stringResource(R.string.s_found, shown.size, st.searchedKm),
+                        fontWeight = FontWeight.Bold,
+                    )
+                    if (shown.isNotEmpty()) {
+                        Text(stringResource(R.string.s_tap_hint), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            items(shown.take(MAX_ROWS)) { s -> StationRow(s, data, priceGrades) }
+            item {
+                Text(stringResource(R.string.s_osm_note), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+
+        item { GoogleMapsCard(st.brands) }
+    }
+}
+
+@Composable
+private fun StationRow(s: Station, data: PriceData?, grades: List<String>) {
+    val ctx = LocalContext.current
+    val brandName = s.brandId?.let { Catalog.brandName(ctx, it) } ?: stringResource(R.string.s_other)
+    val title = s.name.ifBlank { brandName }
+    val prices = s.brandId?.let { b -> data?.brand(b) }?.let { brand ->
+        grades.mapNotNull { g ->
+            brand.products.firstOrNull { it.grade == g }?.let { "${Catalog.gradeShort(ctx, g)} ${Format.price(it.price)}" }
+        }.joinToString(" · ")
+    }.orEmpty()
+    Card(Modifier.fillMaxWidth().clickable { openStation(ctx, s, title) }) {
+        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (s.brandId != null) {
+                Logo(s.brandId, 36)
+            } else {
+                Box(
+                    Modifier.size(36.dp).clip(RoundedCornerShape(9.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+                    contentAlignment = Alignment.Center,
+                ) { Text("⛽") }
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (title != brandName) {
+                    Text(brandName, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (prices.isNotEmpty()) {
+                    Text(prices, fontSize = 12.sp, color = MaterialTheme.colorScheme.primary, maxLines = 2)
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            Text(distanceText(ctx, s.distanceM), fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun GoogleMapsCard(selected: Set<String>) {
+    val ctx = LocalContext.current
+    val brands = Catalog.BRAND_IDS.filter { selected.isEmpty() || it in selected }
+    Card {
+        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+            Text(stringResource(R.string.s_gmaps_title), fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.s_gmaps_hint), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(10.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                brands.forEach { b ->
+                    Column(
+                        Modifier.clip(RoundedCornerShape(12.dp)).clickable { openMaps(ctx, Catalog.mapsQuery(ctx, b)) }.padding(6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Logo(b, 40)
+                        Text(Catalog.brandName(ctx, b), fontSize = 12.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun distanceText(ctx: Context, m: Double): String =
+    if (m < 1000) ctx.getString(R.string.s_m, (m / 10).toInt() * 10)
+    else ctx.getString(R.string.s_km1, m / 1000)
+
+/** เปิดตำแหน่งปั๊มใน Google Maps (ปักหมุดตามพิกัด พร้อมชื่อปั๊ม) */
+private fun openStation(ctx: Context, s: Station, label: String) {
+    val ll = "${s.lat},${s.lon}"
+    val geo = Intent(Intent.ACTION_VIEW, Uri.parse("geo:$ll?q=" + Uri.encode("$ll($label)")))
+    try {
+        ctx.startActivity(geo)
+    } catch (_: ActivityNotFoundException) {
+        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/search/?api=1&query=" + Uri.encode(ll))))
+    }
+}

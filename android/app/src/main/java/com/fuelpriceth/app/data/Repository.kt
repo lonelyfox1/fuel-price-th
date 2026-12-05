@@ -11,7 +11,7 @@ import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** ดาวน์โหลดราคาจาก GitHub แล้วเก็บสำเนาไว้ในเครื่อง ให้ widget อ่านได้แม้ไม่มีเน็ต */
+/** ดาวน์โหลดราคาจาก GitHub แล้วเก็บสำเนาไว้ในเครื่อง ให้เปิดดูได้แม้ไม่มีเน็ต */
 class Repository(context: Context) {
     private val app = context.applicationContext
     private val cacheFile = File(app.filesDir, "prices.json")

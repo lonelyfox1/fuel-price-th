@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ราคาน้ำมัน</string>
-    <string name="widget_small">ราคาน้ำมัน 1×1</string>
-    <string name="widget_tall">ราคาน้ำมัน 1×2 (3 ชนิด)</string>
-    <string name="widget_wide">ราคาน้ำมัน 4×1 (3 ชนิด)</string>
-    <string name="widget_table">ตารางเทียบราคา 4×2</string>
-    <string name="widget_desc">ราคาน้ำมันวันนี้ เลือกได้ 3 ชนิด</string>
 
     <string name="brand_ptt">ปตท.</string>
     <string name="brand_bcp">บางจาก</string>
@@ -49,18 +44,6 @@
     <string name="unit_litre">บาท/ลิตร</string>
     <string name="unit_kg">บาท/กก.</string>
 
-    <string name="w_loading">กำลังโหลดราคา…</string>
-    <string name="w_no_data">ไม่มีข้อมูล</string>
-    <string name="w_tomorrow_prefix">"พรุ่งนี้ "</string>
-    <string name="w_wide_title">⛽ ราคาน้ำมัน กทม. · %s</string>
-    <string name="w_updated">อัปเดต %s</string>
-    <string name="w_cheapest_suffix">" · ถูกสุด"</string>
-    <string name="w_table_title">⛽ เทียบราคา · %s</string>
-    <string name="w_col_brand">ยี่ห้อ</string>
-    <string name="w_tomorrow_same">พรุ่งนี้: ราคาคงที่ · สีเขียว = ถูกสุด</string>
-    <string name="w_tomorrow_line">พรุ่งนี้: %s</string>
-    <string name="w_legend">สีเขียว = ถูกสุด</string>
-
     <string name="m_title">⛽ ราคาน้ำมันวันนี้</string>
     <string name="m_refresh">รีเฟรช</string>
     <string name="m_error">ดึงข้อมูลไม่ได้ (%s) แสดงราคาล่าสุดที่มี</string>
@@ -78,8 +61,6 @@
     <string name="m_same_all">ราคาเท่ากันทุกยี่ห้อ</string>
     <string name="m_stale">" (ข้อมูลเก่า)"</string>
     <string name="m_cheapest">ถูกสุด</string>
-    <string name="m_find_title">หาปั๊มใกล้ฉัน</string>
-    <string name="m_find_hint">กดโลโก้เพื่อเปิด Google Maps</string>
     <string name="m_notify_title">แจ้งเตือนราคาพรุ่งนี้</string>
     <string name="m_notify_desc">แจ้งเมื่อมีประกาศราคาขึ้นหรือลง (ปกติช่วงหัวค่ำ)</string>
     <string name="m_language">ภาษา / Language</string>
@@ -87,19 +68,33 @@
     <string name="m_disclaimer">ราคาอ้างอิงขายปลีก กทม. อาจต่างจากหน้าปั๊ม</string>
     <string name="m_source">ข้อมูล: OR, บางจาก, kapook (สนพ.) · เวอร์ชัน %s</string>
 
-    <string name="c_title">ตั้งค่า widget</string>
-    <string name="c_hint">กดค้างที่ widget แล้วเลือก \"ตั้งค่า\" เพื่อกลับมาแก้ได้ทุกเมื่อ</string>
-    <string name="c_grades">ชนิดน้ำมัน</string>
-    <string name="c_full">เลือกครบ 3 แล้ว</string>
-    <string name="c_left">เลือกได้อีก %d</string>
-    <string name="c_order">ลำดับที่กดเลือกคือลำดับที่แสดงบน widget · widget 1×1 แสดงชนิดแรก</string>
-    <string name="c_brands">ยี่ห้อในตาราง (4×2)</string>
-    <string name="c_save">บันทึก</string>
-
     <string name="n_channel">ราคาน้ำมันพรุ่งนี้</string>
     <string name="n_channel_desc">แจ้งเมื่อมีประกาศราคาน้ำมันขึ้นหรือลงในวันพรุ่งนี้</string>
     <string name="n_up">พรุ่งนี้น้ำมันขึ้นราคา ⛽ เติมวันนี้คุ้มกว่า</string>
     <string name="n_down">พรุ่งนี้น้ำมันลดราคา ⛽</string>
     <string name="n_mixed">พรุ่งนี้ราคาน้ำมันเปลี่ยน ⛽</string>
     <string name="n_effective">มีผลตั้งแต่ 05:00 น.</string>
+    <string name="tab_prices">ราคา</string>
+    <string name="tab_stations">หาปั๊ม</string>
+    <string name="tab_settings">ตั้งค่า</string>
+    <string name="m_loading">กำลังโหลดราคา…</string>
+    <string name="m_grades_hint">แตะเพื่อเลือกได้หลายชนิด</string>
+    <string name="s_brands">ยี่ห้อ (เลือกได้หลายยี่ห้อ · ไม่เลือก = ทุกยี่ห้อ)</string>
+    <string name="s_radius">ระยะค้นหา</string>
+    <string name="s_km">%d กม.</string>
+    <string name="s_search">ค้นหาปั๊มใกล้ฉัน</string>
+    <string name="s_locating">กำลังหาตำแหน่งของคุณ…</string>
+    <string name="s_searching">กำลังค้นหาปั๊ม…</string>
+    <string name="s_no_permission">ต้องอนุญาตให้แอพเข้าถึงตำแหน่งก่อน จึงจะหาปั๊มใกล้ตัวได้</string>
+    <string name="s_no_location">หาตำแหน่งไม่ได้ ลองเปิดตำแหน่ง (GPS) แล้วกดค้นหาอีกครั้ง</string>
+    <string name="s_error">ค้นหาไม่สำเร็จ (%s) ลองใหม่อีกครั้ง หรือค้นใน Google Maps ด้านล่าง</string>
+    <string name="s_none">ไม่พบปั๊มของยี่ห้อที่เลือกในระยะ %d กม.</string>
+    <string name="s_found">พบ %1$d ปั๊ม ในระยะ %2$d กม.</string>
+    <string name="s_other">ยี่ห้ออื่น</string>
+    <string name="s_m">%d ม.</string>
+    <string name="s_km1">%.1f กม.</string>
+    <string name="s_tap_hint">แตะรายการเพื่อเปิดใน Google Maps</string>
+    <string name="s_osm_note">รายชื่อปั๊มมาจาก OpenStreetMap (ข้อมูลจากอาสาสมัคร) อาจไม่ครบทุกปั๊ม</string>
+    <string name="s_gmaps_title">ค้นใน Google Maps แทน</string>
+    <string name="s_gmaps_hint">กดโลโก้เพื่อค้นทีละยี่ห้อใน Google Maps</string>
 </resources>

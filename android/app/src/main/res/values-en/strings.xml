@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Fuel Prices TH</string>
-    <string name="widget_small">Fuel price 1×1</string>
-    <string name="widget_tall">Fuel prices 1×2 (3 types)</string>
-    <string name="widget_wide">Fuel prices 4×1 (3 types)</string>
-    <string name="widget_table">Price comparison 4×2</string>
-    <string name="widget_desc">Today\'s fuel prices, pick up to 3 types</string>
 
     <string name="brand_ptt">PTT</string>
     <string name="brand_bcp">Bangchak</string>
@@ -49,18 +44,6 @@
     <string name="unit_litre">THB/L</string>
     <string name="unit_kg">THB/kg</string>
 
-    <string name="w_loading">Loading prices…</string>
-    <string name="w_no_data">No data</string>
-    <string name="w_tomorrow_prefix">"Tmrw "</string>
-    <string name="w_wide_title">⛽ Bangkok fuel · %s</string>
-    <string name="w_updated">Updated %s</string>
-    <string name="w_cheapest_suffix">" · lowest"</string>
-    <string name="w_table_title">⛽ Compare · %s</string>
-    <string name="w_col_brand">Brand</string>
-    <string name="w_tomorrow_same">Tomorrow: no change · green = cheapest</string>
-    <string name="w_tomorrow_line">Tomorrow: %s</string>
-    <string name="w_legend">green = cheapest</string>
-
     <string name="m_title">⛽ Today\'s fuel prices</string>
     <string name="m_refresh">Refresh</string>
     <string name="m_error">Couldn\'t update (%s). Showing the last saved prices.</string>
@@ -78,8 +61,6 @@
     <string name="m_same_all">Same price at every brand</string>
     <string name="m_stale">" (old data)"</string>
     <string name="m_cheapest">Cheapest</string>
-    <string name="m_find_title">Find a station nearby</string>
-    <string name="m_find_hint">Tap a logo to open Google Maps</string>
     <string name="m_notify_title">Tomorrow\'s price alerts</string>
     <string name="m_notify_desc">Notify me when a price change is announced (usually in the evening)</string>
     <string name="m_language">Language / ภาษา</string>
@@ -87,19 +68,33 @@
     <string name="m_disclaimer">Reference Bangkok retail prices; may differ at the pump</string>
     <string name="m_source">Data: OR, Bangchak, kapook (EPPO) · version %s</string>
 
-    <string name="c_title">Widget settings</string>
-    <string name="c_hint">Long-press the widget and choose Settings to change this later</string>
-    <string name="c_grades">Fuel types</string>
-    <string name="c_full">3 selected</string>
-    <string name="c_left">%d more</string>
-    <string name="c_order">Tap order = order on the widget · the 1×1 widget shows the first</string>
-    <string name="c_brands">Brands in the table (4×2)</string>
-    <string name="c_save">Save</string>
-
     <string name="n_channel">Tomorrow\'s fuel prices</string>
     <string name="n_channel_desc">Alerts when a fuel price change is announced for tomorrow</string>
     <string name="n_up">Fuel prices rise tomorrow ⛽ fill up today</string>
     <string name="n_down">Fuel prices drop tomorrow ⛽</string>
     <string name="n_mixed">Fuel prices change tomorrow ⛽</string>
     <string name="n_effective">Effective from 05:00</string>
+    <string name="tab_prices">Prices</string>
+    <string name="tab_stations">Stations</string>
+    <string name="tab_settings">Settings</string>
+    <string name="m_loading">Loading prices…</string>
+    <string name="m_grades_hint">Tap to select several fuel types</string>
+    <string name="s_brands">Brands (pick several · none = all brands)</string>
+    <string name="s_radius">Search radius</string>
+    <string name="s_km">%d km</string>
+    <string name="s_search">Find stations near me</string>
+    <string name="s_locating">Getting your location…</string>
+    <string name="s_searching">Searching for stations…</string>
+    <string name="s_no_permission">Allow location access to find nearby stations</string>
+    <string name="s_no_location">Couldn\'t get your location. Turn on location (GPS) and search again</string>
+    <string name="s_error">Search failed (%s). Try again, or search Google Maps below</string>
+    <string name="s_none">No stations of the selected brands within %d km</string>
+    <string name="s_found">%1$d stations within %2$d km</string>
+    <string name="s_other">Other brand</string>
+    <string name="s_m">%d m</string>
+    <string name="s_km1">%.1f km</string>
+    <string name="s_tap_hint">Tap a station to open it in Google Maps</string>
+    <string name="s_osm_note">Station list comes from OpenStreetMap (volunteer data) and may be incomplete</string>
+    <string name="s_gmaps_title">Search Google Maps instead</string>
+    <string name="s_gmaps_hint">Tap a logo to search that brand in Google Maps</string>
 </resources>

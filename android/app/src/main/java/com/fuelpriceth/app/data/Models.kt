@@ -105,7 +105,6 @@ object Catalog {
     val BRAND_IDS = listOf("ptt", "bcp", "shell", "caltex", "pt", "susco")
     val GRADE_IDS = listOf("g95", "g91", "e20", "e85", "b95", "p95", "p98", "b7", "b20", "dprem", "ngv")
     val DEFAULT_GRADES = listOf("g95", "b7", "dprem")
-    val DEFAULT_TABLE_BRANDS = listOf("ptt", "bcp", "shell", "caltex")
 
     fun logo(brandId: String): Int = when (brandId) {
         "ptt" -> R.drawable.logo_ptt

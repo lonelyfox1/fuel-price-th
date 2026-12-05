@@ -11,7 +11,6 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import androidx.glance.appwidget.updateAll
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -27,18 +26,16 @@ import com.fuelpriceth.app.data.Format
 import com.fuelpriceth.app.data.PriceData
 import com.fuelpriceth.app.data.Repository
 import com.fuelpriceth.app.ui.MainActivity
-import com.fuelpriceth.app.widget.FuelWidget
 import java.util.concurrent.TimeUnit
 
-/** ดึงราคาใหม่ทุกชั่วโมง อัปเดต widget และแจ้งเตือนเมื่อมีประกาศราคาพรุ่งนี้ */
+/** ดึงราคาใหม่ทุกชั่วโมง และแจ้งเตือนเมื่อมีประกาศราคาพรุ่งนี้ */
 class RefreshWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result = try {
         val data = Repository(applicationContext).refresh()
-        FuelWidget().updateAll(applicationContext)
         Notifier.maybeNotify(applicationContext, data)
         Result.success()
     } catch (_: Exception) {
-        // ยังมีข้อมูลเก่าให้ widget แสดง ลองใหม่รอบหน้า
+        // ยังมีข้อมูลเก่าในเครื่อง ลองใหม่รอบหน้า
         if (runAttemptCount < 2) Result.retry() else Result.failure()
     }
 
@@ -69,6 +66,22 @@ object Settings {
     fun setNotifyEnabled(c: Context, on: Boolean) = prefs(c).edit().putBoolean("notify", on).apply()
     fun lastNotified(c: Context) = prefs(c).getString("last_notified", null)
     fun setLastNotified(c: Context, key: String) = prefs(c).edit().putString("last_notified", key).apply()
+
+    private fun list(c: Context, key: String) =
+        prefs(c).getString(key, "").orEmpty().split(',').filter { it.isNotBlank() }
+    private fun setList(c: Context, key: String, v: Collection<String>) =
+        prefs(c).edit().putString(key, v.joinToString(",")).apply()
+
+    /** ชนิดน้ำมันที่เลือกให้แสดงในหน้าราคา (ว่าง = ทั้งหมด) */
+    fun grades(c: Context) = list(c, "show_grades")
+    fun setGrades(c: Context, v: Collection<String>) = setList(c, "show_grades", v)
+
+    /** ยี่ห้อที่เลือกตอนหาปั๊ม (ว่าง = ทุกยี่ห้อ) */
+    fun stationBrands(c: Context) = list(c, "station_brands")
+    fun setStationBrands(c: Context, v: Collection<String>) = setList(c, "station_brands", v)
+
+    fun radiusKm(c: Context) = prefs(c).getInt("radius_km", 5)
+    fun setRadiusKm(c: Context, km: Int) = prefs(c).edit().putInt("radius_km", km).apply()
 }
 
 object Notifier {
