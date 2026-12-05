@@ -79,22 +79,31 @@
     <string name="tab_settings">ตั้งค่า</string>
     <string name="m_loading">กำลังโหลดราคา…</string>
     <string name="m_grades_hint">แตะเพื่อเลือกได้หลายชนิด</string>
-    <string name="s_brands">ยี่ห้อ (เลือกได้หลายยี่ห้อ · ไม่เลือก = ทุกยี่ห้อ)</string>
+    <string name="s_brands">ยี่ห้อ (ไม่เลือก = ทุกยี่ห้อ)</string>
     <string name="s_radius">ระยะค้นหา</string>
     <string name="s_km">%d กม.</string>
-    <string name="s_search">ค้นหาปั๊มใกล้ฉัน</string>
+    <string name="s_search">ค้นหาใกล้ฉัน</string>
     <string name="s_locating">กำลังหาตำแหน่งของคุณ…</string>
-    <string name="s_searching">กำลังค้นหาปั๊ม…</string>
+    <string name="s_searching">กำลังค้นหา…</string>
     <string name="s_no_permission">ต้องอนุญาตให้แอพเข้าถึงตำแหน่งก่อน จึงจะหาปั๊มใกล้ตัวได้</string>
     <string name="s_no_location">หาตำแหน่งไม่ได้ ลองเปิดตำแหน่ง (GPS) แล้วกดค้นหาอีกครั้ง</string>
     <string name="s_error">ค้นหาไม่สำเร็จ (%s) ลองใหม่อีกครั้ง หรือค้นใน Google Maps ด้านล่าง</string>
-    <string name="s_none">ไม่พบปั๊มของยี่ห้อที่เลือกในระยะ %d กม.</string>
-    <string name="s_found">พบ %1$d ปั๊ม ในระยะ %2$d กม.</string>
+    <string name="s_none">ไม่พบที่ตรงกับตัวเลือกในระยะ %d กม.</string>
+    <string name="s_found">พบ %1$d แห่ง ในระยะ %2$d กม.</string>
     <string name="s_other">ยี่ห้ออื่น</string>
     <string name="s_m">%d ม.</string>
     <string name="s_km1">%.1f กม.</string>
     <string name="s_tap_hint">แตะรายการเพื่อเปิดใน Google Maps</string>
-    <string name="s_osm_note">รายชื่อปั๊มมาจาก OpenStreetMap (ข้อมูลจากอาสาสมัคร) อาจไม่ครบทุกปั๊ม</string>
+    <string name="s_osm_note">ข้อมูลจาก OpenStreetMap (อาสาสมัครช่วยกันใส่) อาจไม่ครบทุกแห่ง และบางปั๊มอาจไม่ได้ระบุว่ามี LPG/NGV/EV</string>
     <string name="s_gmaps_title">ค้นใน Google Maps แทน</string>
-    <string name="s_gmaps_hint">กดโลโก้เพื่อค้นทีละยี่ห้อใน Google Maps</string>
+    <string name="s_gmaps_hint">กดเพื่อค้นใน Google Maps ทีละยี่ห้อ/ประเภท</string>
+    <string name="s_types">ประเภท (เลือกได้หลายอย่าง · ไม่เลือก = ทั้งหมด)</string>
+    <string name="k_fuel">น้ำมัน</string>
+    <string name="k_lpg">LPG</string>
+    <string name="k_ngv">NGV</string>
+    <string name="k_ev">EV</string>
+    <string name="s_other_chip">อื่นๆ</string>
+    <string name="maps_lpg">ปั๊มแก๊ส LPG</string>
+    <string name="maps_ngv">ปั๊ม NGV</string>
+    <string name="maps_ev">สถานีชาร์จรถยนต์ไฟฟ้า</string>
 </resources>

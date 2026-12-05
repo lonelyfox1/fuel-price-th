@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -50,6 +51,7 @@ import androidx.core.content.ContextCompat
 import com.fuelpriceth.app.R
 import com.fuelpriceth.app.data.Catalog
 import com.fuelpriceth.app.data.Format
+import com.fuelpriceth.app.data.Kind
 import com.fuelpriceth.app.data.LocationHelper
 import com.fuelpriceth.app.data.PriceData
 import com.fuelpriceth.app.data.Station
@@ -60,6 +62,7 @@ import kotlinx.coroutines.launch
 /** สถานะหน้าหาปั๊ม เก็บไว้ระดับหน้าจอหลัก ผลค้นหาจึงไม่หายตอนสลับแท็บ */
 class StationState(context: Context) {
     var brands by mutableStateOf(Settings.stationBrands(context).toSet())
+    var kinds by mutableStateOf(Settings.stationKinds(context).mapNotNull { runCatching { Kind.valueOf(it) }.getOrNull() }.toSet())
     var radiusKm by mutableStateOf(Settings.radiusKm(context))
     var status by mutableStateOf<Int?>(null) // R.string.s_locating / s_searching ระหว่างค้นหา
     var error by mutableStateOf<String?>(null)
@@ -68,6 +71,17 @@ class StationState(context: Context) {
 }
 
 private val RADII = listOf(2, 5, 10, 20)
+private const val OTHER = "other"
+
+/** ไอคอน ชื่อ และสีป้ายของแต่ละประเภท */
+private data class KindStyle(val icon: String, val label: Int, val bg: Color, val fg: Color)
+
+private val KIND_STYLES = mapOf(
+    Kind.FUEL to KindStyle("⛽", R.string.k_fuel, Color(0xFFFFF1D6), Color(0xFF8A5A1C)),
+    Kind.LPG to KindStyle("🔥", R.string.k_lpg, Color(0xFFFFE0DC), Color(0xFFB3261E)),
+    Kind.NGV to KindStyle("💨", R.string.k_ngv, Color(0xFFDCEBFF), Color(0xFF1B5FAA)),
+    Kind.EV to KindStyle("🔌", R.string.k_ev, Color(0xFFDCF3E2), Color(0xFF17803A)),
+)
 private const val MAX_ROWS = 60
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -113,7 +127,10 @@ fun StationsTab(st: StationState, data: PriceData?, grades: Set<String>) {
         }
     }
 
-    val shown = st.results?.filter { st.brands.isEmpty() || it.brandId in st.brands }
+    val shown = st.results?.filter { s ->
+        (st.brands.isEmpty() || (s.brandId ?: OTHER) in st.brands) &&
+            (st.kinds.isEmpty() || s.kinds.any { it in st.kinds })
+    }
     // ราคาที่แสดงใต้ชื่อปั๊ม: ชนิดที่เลือกไว้ในหน้าราคา หรือชนิดยอดนิยมถ้ายังไม่ได้เลือก
     val priceGrades = Catalog.GRADE_IDS.filter { it in grades }.ifEmpty { Catalog.DEFAULT_GRADES }
 
@@ -121,6 +138,22 @@ fun StationsTab(st: StationState, data: PriceData?, grades: Set<String>) {
         item {
             Card {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Text(stringResource(R.string.s_types), fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(8.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Kind.entries.forEach { k ->
+                            val ks = KIND_STYLES.getValue(k)
+                            FilterChip(
+                                selected = k in st.kinds,
+                                onClick = {
+                                    st.kinds = if (k in st.kinds) st.kinds - k else st.kinds + k
+                                    Settings.setStationKinds(ctx, st.kinds.map { it.name })
+                                },
+                                label = { Text("${ks.icon} ${stringResource(ks.label)}") },
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
                     Text(stringResource(R.string.s_brands), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -135,6 +168,14 @@ fun StationsTab(st: StationState, data: PriceData?, grades: Set<String>) {
                                 label = { Text(Catalog.brandName(ctx, b)) },
                             )
                         }
+                        FilterChip(
+                            selected = OTHER in st.brands,
+                            onClick = {
+                                st.brands = if (OTHER in st.brands) st.brands - OTHER else st.brands + OTHER
+                                Settings.setStationBrands(ctx, st.brands)
+                            },
+                            label = { Text(stringResource(R.string.s_other_chip)) },
+                        )
                     }
                     Spacer(Modifier.height(10.dp))
                     Text(stringResource(R.string.s_radius), fontWeight = FontWeight.Bold)
@@ -189,16 +230,17 @@ fun StationsTab(st: StationState, data: PriceData?, grades: Set<String>) {
             }
         }
 
-        item { GoogleMapsCard(st.brands) }
+        item { GoogleMapsCard(st.brands, st.kinds) }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StationRow(s: Station, data: PriceData?, grades: List<String>) {
     val ctx = LocalContext.current
     val brandName = s.brandId?.let { Catalog.brandName(ctx, it) } ?: stringResource(R.string.s_other)
     val title = s.name.ifBlank { brandName }
-    val prices = s.brandId?.let { b -> data?.brand(b) }?.let { brand ->
+    val prices = if (Kind.FUEL !in s.kinds) "" else s.brandId?.let { b -> data?.brand(b) }?.let { brand ->
         grades.mapNotNull { g ->
             brand.products.firstOrNull { it.grade == g }?.let { "${Catalog.gradeShort(ctx, g)} ${Format.price(it.price)}" }
         }.joinToString(" · ")
@@ -208,16 +250,34 @@ private fun StationRow(s: Station, data: PriceData?, grades: List<String>) {
             if (s.brandId != null) {
                 Logo(s.brandId, 36)
             } else {
+                val icon = Kind.entries.firstOrNull { it in s.kinds && it != Kind.FUEL }?.let { KIND_STYLES.getValue(it).icon } ?: "⛽"
                 Box(
                     Modifier.size(36.dp).clip(RoundedCornerShape(9.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center,
-                ) { Text("⛽") }
+                ) { Text(icon) }
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(title, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (title != brandName) {
+                if (title != brandName && s.brandId != null) {
                     Text(brandName, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                FlowRow(
+                    Modifier.padding(top = 3.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    Kind.entries.filter { it in s.kinds }.forEach { k ->
+                        val ks = KIND_STYLES.getValue(k)
+                        Text(
+                            "${ks.icon} ${stringResource(ks.label)}",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = ks.fg,
+                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(ks.bg).padding(horizontal = 5.dp, vertical = 1.dp),
+                        )
+                    }
+                    s.evInfo?.let { Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
                 if (prices.isNotEmpty()) {
                     Text(prices, fontSize = 12.sp, color = MaterialTheme.colorScheme.primary, maxLines = 2)
@@ -231,9 +291,12 @@ private fun StationRow(s: Station, data: PriceData?, grades: List<String>) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun GoogleMapsCard(selected: Set<String>) {
+private fun GoogleMapsCard(selectedBrands: Set<String>, selectedKinds: Set<Kind>) {
     val ctx = LocalContext.current
-    val brands = Catalog.BRAND_IDS.filter { selected.isEmpty() || it in selected }
+    val kinds = selectedKinds.ifEmpty { Kind.entries.toSet() }
+    val brands = if (Kind.FUEL in kinds) Catalog.BRAND_IDS.filter { selectedBrands.isEmpty() || it in selectedBrands } else emptyList()
+    val typeQueries = listOf(Kind.LPG to R.string.maps_lpg, Kind.NGV to R.string.maps_ngv, Kind.EV to R.string.maps_ev)
+        .filter { it.first in kinds }
     Card {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
             Text(stringResource(R.string.s_gmaps_title), fontWeight = FontWeight.Bold)
@@ -247,6 +310,19 @@ private fun GoogleMapsCard(selected: Set<String>) {
                     ) {
                         Logo(b, 40)
                         Text(Catalog.brandName(ctx, b), fontSize = 12.sp)
+                    }
+                }
+                typeQueries.forEach { (k, q) ->
+                    val ks = KIND_STYLES.getValue(k)
+                    Column(
+                        Modifier.clip(RoundedCornerShape(12.dp)).clickable { openMaps(ctx, ctx.getString(q)) }.padding(6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Box(
+                            Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(ks.bg),
+                            contentAlignment = Alignment.Center,
+                        ) { Text(ks.icon, fontSize = 20.sp) }
+                        Text(stringResource(ks.label), fontSize = 12.sp)
                     }
                 }
             }

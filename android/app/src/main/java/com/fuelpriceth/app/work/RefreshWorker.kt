@@ -80,6 +80,11 @@ object Settings {
     fun stationBrands(c: Context) = list(c, "station_brands")
     fun setStationBrands(c: Context, v: Collection<String>) = setList(c, "station_brands", v)
 
+    /** ประเภทที่เลือกตอนหาปั๊ม FUEL/LPG/NGV/EV (ว่าง = ทั้งหมด) ครั้งแรกเลือกน้ำมันไว้ */
+    fun stationKinds(c: Context) =
+        if (prefs(c).contains("station_kinds")) list(c, "station_kinds") else listOf("FUEL")
+    fun setStationKinds(c: Context, v: Collection<String>) = setList(c, "station_kinds", v)
+
     fun radiusKm(c: Context) = prefs(c).getInt("radius_km", 5)
     fun setRadiusKm(c: Context, km: Int) = prefs(c).edit().putInt("radius_km", km).apply()
 }

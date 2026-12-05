@@ -79,22 +79,31 @@
     <string name="tab_settings">Settings</string>
     <string name="m_loading">Loading prices…</string>
     <string name="m_grades_hint">Tap to select several fuel types</string>
-    <string name="s_brands">Brands (pick several · none = all brands)</string>
+    <string name="s_brands">Brands (none = all brands)</string>
     <string name="s_radius">Search radius</string>
     <string name="s_km">%d km</string>
-    <string name="s_search">Find stations near me</string>
+    <string name="s_search">Search near me</string>
     <string name="s_locating">Getting your location…</string>
-    <string name="s_searching">Searching for stations…</string>
+    <string name="s_searching">Searching…</string>
     <string name="s_no_permission">Allow location access to find nearby stations</string>
     <string name="s_no_location">Couldn\'t get your location. Turn on location (GPS) and search again</string>
     <string name="s_error">Search failed (%s). Try again, or search Google Maps below</string>
-    <string name="s_none">No stations of the selected brands within %d km</string>
-    <string name="s_found">%1$d stations within %2$d km</string>
+    <string name="s_none">Nothing matching your choices within %d km</string>
+    <string name="s_found">%1$d places within %2$d km</string>
     <string name="s_other">Other brand</string>
     <string name="s_m">%d m</string>
     <string name="s_km1">%.1f km</string>
     <string name="s_tap_hint">Tap a station to open it in Google Maps</string>
-    <string name="s_osm_note">Station list comes from OpenStreetMap (volunteer data) and may be incomplete</string>
+    <string name="s_osm_note">Data from OpenStreetMap (volunteer-mapped) may be incomplete, and some stations may not list LPG/NGV/EV</string>
     <string name="s_gmaps_title">Search Google Maps instead</string>
-    <string name="s_gmaps_hint">Tap a logo to search that brand in Google Maps</string>
+    <string name="s_gmaps_hint">Tap to search Google Maps by brand or type</string>
+    <string name="s_types">Type (pick several · none = all)</string>
+    <string name="k_fuel">Fuel</string>
+    <string name="k_lpg">LPG</string>
+    <string name="k_ngv">NGV</string>
+    <string name="k_ev">EV</string>
+    <string name="s_other_chip">Others</string>
+    <string name="maps_lpg">LPG station</string>
+    <string name="maps_ngv">NGV station</string>
+    <string name="maps_ev">EV charging station</string>
 </resources>
