@@ -111,4 +111,6 @@
     <string name="m_lpg_note">ราคาต่างกันตามพื้นที่ จึงแสดงเป็นช่วง · ข้อมูล สนพ. ณ %s</string>
     <string name="s_first_download">กำลังโหลดรายชื่อปั๊มทั้งประเทศ (ครั้งแรกครั้งเดียว)…</string>
     <string name="s_unnamed_fuel">ปั๊มน้ำมัน</string>
+    <string name="maps_any_fuel">ปั๊มน้ำมัน</string>
+    <string name="s_any_brand">ทุกยี่ห้อ</string>
 </resources>

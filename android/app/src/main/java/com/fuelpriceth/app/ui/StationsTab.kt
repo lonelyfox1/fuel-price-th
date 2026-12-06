@@ -327,6 +327,20 @@ private fun GoogleMapsCard(selectedBrands: Set<String>, selectedKinds: Set<Kind>
             Text(stringResource(R.string.s_gmaps_hint), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(10.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                // ปั๊มน้ำมันทุกยี่ห้อ ไว้ใช้ตอนเติมที่ไหนก็ได้
+                if (Kind.FUEL in kinds) {
+                    val ks = KIND_STYLES.getValue(Kind.FUEL)
+                    Column(
+                        Modifier.clip(RoundedCornerShape(12.dp)).clickable { openMaps(ctx, ctx.getString(R.string.maps_any_fuel)) }.padding(6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Box(
+                            Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(ks.bg),
+                            contentAlignment = Alignment.Center,
+                        ) { Text(ks.icon, fontSize = 20.sp) }
+                        Text(stringResource(R.string.s_any_brand), fontSize = 12.sp)
+                    }
+                }
                 brands.forEach { b ->
                     Column(
                         Modifier.clip(RoundedCornerShape(12.dp)).clickable { openMaps(ctx, Catalog.mapsQuery(ctx, b)) }.padding(6.dp),

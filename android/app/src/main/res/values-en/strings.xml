@@ -111,4 +111,6 @@
     <string name="m_lpg_note">Prices vary by area, so ranges are shown · EPPO data as of %s</string>
     <string name="s_first_download">Downloading the nationwide station list (first time only)…</string>
     <string name="s_unnamed_fuel">Fuel station</string>
+    <string name="maps_any_fuel">gas station</string>
+    <string name="s_any_brand">Any brand</string>
 </resources>
