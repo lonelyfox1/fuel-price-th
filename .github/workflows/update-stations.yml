@@ -1,0 +1,39 @@
+name: อัปเดตรายชื่อปั๊มทั้งประเทศ
+
+on:
+  schedule:
+    - cron: "13 20 * * 6" # ทุกวันอาทิตย์ 03:13 ไทย
+  workflow_dispatch: {} # กดรันเองได้จากแท็บ Actions
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-stations
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ทดสอบตัวจัดประเภทปั๊ม
+        run: python3 -m unittest discover -s scraper/tests
+
+      - name: ดึงรายชื่อปั๊มจาก OpenStreetMap
+        run: python3 scraper/fetch_stations.py
+
+      - name: บันทึกผลเข้า repo
+        run: |
+          git config user.name "fuel-price-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/stations.json
+          if git diff --cached --quiet; then
+            echo "ไม่มีอะไรเปลี่ยน"
+          else
+            git commit -m "อัปเดตรายชื่อปั๊ม $(TZ=Asia/Bangkok date '+%Y-%m-%d')"
+            git pull --rebase
+            git push
+          fi

@@ -39,5 +39,6 @@ jobs:
             echo "ไม่มีอะไรเปลี่ยน"
           else
             git commit -m "อัปเดตราคา $(TZ=Asia/Bangkok date '+%Y-%m-%d %H:%M')"
+            git pull --rebase
             git push
           fi

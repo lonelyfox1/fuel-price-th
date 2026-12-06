@@ -4,6 +4,7 @@
 - ปตท./OR : API ของ OR (SOAP)            -> ราคาวันนี้
 - บางจาก  : API ของบางจาก (JSON)         -> ราคาเมื่อวาน / วันนี้ / พรุ่งนี้
 - ทุกยี่ห้อ: gasprice.kapook.com (HTML)  -> รายการน้ำมันครบทุกยี่ห้อ
+- LPG     : API ของ สนพ. (eppo.go.th)     -> ราคา LPG รถยนต์ (บาท/ลิตร) แยกบริษัท
 
 ราคาจาก API ทางการของ ปตท. และบางจากจะใช้แทนราคาจาก kapook เมื่อเกรดตรงกัน
 ถ้าแหล่งใดล้ม ยี่ห้อนั้นจะใช้ข้อมูลเดิมจากไฟล์ล่าสุดและติดธง stale=true
@@ -32,6 +33,22 @@ TIMEOUT = 30
 BANGCHAK_URL = "https://oil-price.bangchak.co.th/ApiOilPrice2/th"
 PTTOR_URL = "https://orapiweb.pttor.com/oilservice/OilPrice.asmx"
 KAPOOK_URL = "https://gasprice.kapook.com/gasprice.php"
+EPPO_LPG_URL = "https://www.eppo.go.th/wp-json/oil-api/v1/lpg-prices"
+
+# บริษัท LPG ตามคีย์ของ สนพ.: ชื่อไทย / ชื่ออังกฤษ (id เดียวกับยี่ห้อน้ำมันถ้ามี เพื่อใช้โลโก้)
+LPG_COMPANIES = {
+    "ptt": ("ปตท.", "PTT"),
+    "pt": ("พีที", "PT"),
+    "wp": ("เวิลด์แก๊ส (WP)", "WP"),
+    "unique": ("ยูนิคแก๊ส", "Unique Gas"),
+    "siam": ("สยามแก๊ส", "Siam Gas"),
+    "orchid": ("Orchid", "Orchid"),
+    "pap": ("PAP", "PAP"),
+    "ns": ("NS", "NS"),
+    "takuni": ("Takuni", "Takuni"),
+    "sangthong": ("Sangthong", "Sangthong"),
+    "thaigas": ("Thaigas", "Thaigas"),
+}
 
 # ยี่ห้อที่แอพแสดง: id, ชื่อ, id ของ section บน kapook
 BRANDS = [
@@ -201,10 +218,41 @@ def parse_bangchak(text: str) -> dict:
     return {"announced_at": announced, "remark": d.get("OilRemark2"), "products": products}
 
 
+def _num(s: str) -> float | None:
+    try:
+        v = float(s.replace(",", "").strip())
+    except ValueError:
+        return None
+    return v if 5.0 <= v <= 60.0 else None
+
+
+def parse_eppo_lpg(text: str) -> dict | None:
+    """ราคา LPG รถยนต์ต่อลิตร แยกบริษัท ราคาเป็นช่วงเพราะต่างกันตามพื้นที่ เช่น "14.74-15.96" """
+    d = json.loads(text)
+    if d.get("status") != "success":
+        return None
+    items = []
+    for key, row in (d.get("data") or {}).items():
+        raw = str(row.get(f"lpg_{key}_litre") or "").strip()
+        parts = [_num(x) for x in raw.split("-") if x.strip()]
+        if not parts or any(p is None for p in parts):
+            continue  # "-" = ไม่มีขาย
+        th, en = LPG_COMPANIES.get(key, (key.upper(), key.upper()))
+        items.append(
+            {"id": key, "name": th, "name_en": en, "min": min(parts), "max": max(parts), "since": row.get(f"lpg_{key}_date")}
+        )
+    if not items:
+        return None
+    items.sort(key=lambda i: (i["min"], i["max"]))
+    return {"source": "eppo", "as_of": d.get("last_updated"), "as_of_th": d.get("last_updated_th"), "unit": "บาท/ลิตร", "items": items}
+
+
 # ---------------------------------------------------------------- build
 
 
-def build(kapook: dict | None, pttor: tuple | None, bangchak: dict | None, previous: dict | None, errors: list[str]) -> dict:
+def build(
+    kapook: dict | None, pttor: tuple | None, bangchak: dict | None, previous: dict | None, errors: list[str], lpg: dict | None = None
+) -> dict:
     now = datetime.now(BKK)
     prev_brands = {b["id"]: b for b in (previous or {}).get("brands", [])}
     brands = []
@@ -284,6 +332,9 @@ def build(kapook: dict | None, pttor: tuple | None, bangchak: dict | None, previ
     elif previous and previous.get("tomorrow"):
         tomorrow = previous["tomorrow"]
 
+    if lpg is None and previous and previous.get("lpg"):
+        lpg = dict(previous["lpg"], stale=True)
+
     effective = (pttor[0] if pttor and pttor[0] else None) or (previous or {}).get("effective_date")
 
     return {
@@ -294,6 +345,7 @@ def build(kapook: dict | None, pttor: tuple | None, bangchak: dict | None, previ
         "grades": [{"id": g, "name": n, "group": grp} for g, n, grp in GRADES],
         "brands": brands,
         "tomorrow": tomorrow,
+        "lpg": lpg,
         "warnings": errors,
         "disclaimer": "ราคาอ้างอิงขายปลีก กทม. อาจต่างจากหน้าปั๊ม",
     }
@@ -330,11 +382,23 @@ def fetch_all(errors: list[str]):
     return kapook, pttor, bangchak
 
 
+def fetch_lpg(errors: list[str]) -> dict | None:
+    try:
+        lpg = parse_eppo_lpg(http_get(EPPO_LPG_URL))
+        if not lpg:
+            errors.append("eppo lpg: ไม่พบราคาในผลลัพธ์")
+        return lpg
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"eppo lpg: {e}")
+        return None
+
+
 def main() -> int:
     previous = json.loads(OUT_FILE.read_text("utf-8")) if OUT_FILE.exists() else None
     errors: list[str] = []
     kapook, pttor, bangchak = fetch_all(errors)
-    result = build(kapook, pttor, bangchak, previous, errors)
+    lpg = fetch_lpg(errors)
+    result = build(kapook, pttor, bangchak, previous, errors, lpg)
 
     fresh = [b for b in result["brands"] if not b["stale"]]
     for w in errors:

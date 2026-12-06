@@ -85,5 +85,19 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(len(r["brands"]), 6)
 
 
+    def test_eppo_lpg(self):
+        lpg = fp.parse_eppo_lpg(read("eppo_lpg.json"))
+        items = {i["id"]: i for i in lpg["items"]}
+        self.assertEqual((items["ptt"]["min"], items["ptt"]["max"]), (14.74, 15.96))
+        self.assertEqual((items["wp"]["min"], items["wp"]["max"]), (15.24, 15.24))
+        self.assertNotIn("big", items)  # "-" = ไม่มีขาย
+        self.assertEqual(lpg["items"], sorted(lpg["items"], key=lambda i: (i["min"], i["max"])))
+
+    def test_lpg_kept_when_fetch_fails(self):
+        prev = {"lpg": {"items": [{"id": "ptt", "min": 15.0, "max": 15.0}]}}
+        out = fp.build(None, None, None, prev, [], None)
+        self.assertTrue(out["lpg"]["stale"])
+
+
 if __name__ == "__main__":
     unittest.main()
