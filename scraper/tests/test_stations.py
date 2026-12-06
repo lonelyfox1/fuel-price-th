@@ -22,6 +22,8 @@ class StationTests(unittest.TestCase):
         self.assertEqual(fs.brand_of({"name": "ปั๊มบางจาก สุขุมวิท"}), "bcp")
         self.assertEqual(fs.brand_of({"name": "PT"}), "pt")
         self.assertEqual(fs.brand_of({"name": "PEA VOLTA"}), "")
+        self.assertEqual(fs.brand_of({"name": "Banchak Station"}), "bcp")
+        self.assertEqual(fs.brand_of({"name": "เอสโซ่"}), "bcp")
 
     def test_kinds(self):
         self.assertEqual(fs.fuel_kinds({"name": "ปตท."}, "ptt"), "F")
@@ -45,6 +47,7 @@ class StationTests(unittest.TestCase):
             {"type": "way", "center": {"lat": 13.8, "lon": 100.5}, "tags": {"amenity": "fuel", "name": "Shell"}},
         ])
         self.assertEqual(len(rows), 3)
+        self.assertEqual(fs.build([node(13.0, 100.0, amenity="fuel", name="Fuel Station")])[0][2], "")
         ptt = next(r for r in rows if r[3] == "ptt")
         self.assertEqual((ptt[4], ptt[5]), ("FE", "CCS2"))
         ea = next(r for r in rows if r[2] == "EA Anywhere")

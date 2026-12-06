@@ -94,7 +94,7 @@
     <string name="s_m">%d ม.</string>
     <string name="s_km1">%.1f กม.</string>
     <string name="s_tap_hint">แตะรายการเพื่อเปิดใน Google Maps</string>
-    <string name="s_osm_note">ข้อมูลจาก OpenStreetMap (อาสาสมัครช่วยกันใส่) อาจไม่ครบทุกแห่ง และบางปั๊มอาจไม่ได้ระบุว่ามี LPG/NGV/EV</string>
+    <string name="s_osm_note">ข้อมูลจาก OpenStreetMap (อาสาสมัครช่วยกันใส่ อัปเดตสัปดาห์ละครั้ง) อาจไม่ครบทุกแห่ง และบางปั๊มอาจไม่ได้ระบุว่ามี LPG/NGV/EV</string>
     <string name="s_gmaps_title">ค้นใน Google Maps แทน</string>
     <string name="s_gmaps_hint">กดเพื่อค้นใน Google Maps ทีละยี่ห้อ/ประเภท</string>
     <string name="s_types">ประเภท (เลือกได้หลายอย่าง · ไม่เลือก = ทั้งหมด)</string>
@@ -106,4 +106,9 @@
     <string name="maps_lpg">ปั๊มแก๊ส LPG</string>
     <string name="maps_ngv">ปั๊ม NGV</string>
     <string name="maps_ev">สถานีชาร์จรถยนต์ไฟฟ้า</string>
+    <string name="grade_lpg">LPG</string>
+    <string name="m_lpg_title">LPG (แก๊สรถยนต์) · บาท/ลิตร</string>
+    <string name="m_lpg_note">ราคาต่างกันตามพื้นที่ จึงแสดงเป็นช่วง · ข้อมูล สนพ. ณ %s</string>
+    <string name="s_first_download">กำลังโหลดรายชื่อปั๊มทั้งประเทศ (ครั้งแรกครั้งเดียว)…</string>
+    <string name="s_unnamed_fuel">ปั๊มน้ำมัน</string>
 </resources>

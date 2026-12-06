@@ -94,7 +94,7 @@
     <string name="s_m">%d m</string>
     <string name="s_km1">%.1f km</string>
     <string name="s_tap_hint">Tap a station to open it in Google Maps</string>
-    <string name="s_osm_note">Data from OpenStreetMap (volunteer-mapped) may be incomplete, and some stations may not list LPG/NGV/EV</string>
+    <string name="s_osm_note">Data from OpenStreetMap (volunteer-mapped, refreshed weekly) may be incomplete, and some stations may not list LPG/NGV/EV</string>
     <string name="s_gmaps_title">Search Google Maps instead</string>
     <string name="s_gmaps_hint">Tap to search Google Maps by brand or type</string>
     <string name="s_types">Type (pick several · none = all)</string>
@@ -106,4 +106,9 @@
     <string name="maps_lpg">LPG station</string>
     <string name="maps_ngv">NGV station</string>
     <string name="maps_ev">EV charging station</string>
+    <string name="grade_lpg">LPG</string>
+    <string name="m_lpg_title">LPG (autogas) · baht/litre</string>
+    <string name="m_lpg_note">Prices vary by area, so ranges are shown · EPPO data as of %s</string>
+    <string name="s_first_download">Downloading the nationwide station list (first time only)…</string>
+    <string name="s_unnamed_fuel">Fuel station</string>
 </resources>

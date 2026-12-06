@@ -25,6 +25,7 @@ import com.fuelpriceth.app.data.Catalog
 import com.fuelpriceth.app.data.Format
 import com.fuelpriceth.app.data.PriceData
 import com.fuelpriceth.app.data.Repository
+import com.fuelpriceth.app.data.StationStore
 import com.fuelpriceth.app.ui.MainActivity
 import java.util.concurrent.TimeUnit
 
@@ -33,6 +34,8 @@ class RefreshWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
     override suspend fun doWork(): Result = try {
         val data = Repository(applicationContext).refresh()
         Notifier.maybeNotify(applicationContext, data)
+        // รายชื่อปั๊มอัปเดตสัปดาห์ละครั้ง ดาวน์โหลดใหม่เมื่อของในเครื่องเก่ากว่า 7 วัน
+        StationStore.refreshIfStale(applicationContext)
         Result.success()
     } catch (_: Exception) {
         // ยังมีข้อมูลเก่าในเครื่อง ลองใหม่รอบหน้า

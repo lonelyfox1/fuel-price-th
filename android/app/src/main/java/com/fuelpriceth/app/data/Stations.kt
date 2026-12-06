@@ -46,7 +46,7 @@ object StationFinder {
 
     private val BRAND_PATTERNS = listOf(
         "ptt" to Regex("""\bptt\b|ปตท|pttor|ptt station""", RegexOption.IGNORE_CASE),
-        "bcp" to Regex("""bangchak|บางจาก|evolt""", RegexOption.IGNORE_CASE),
+        "bcp" to Regex("""bangchak|banchak|บางจาก|evolt|\besso\b|เอสโซ่""", RegexOption.IGNORE_CASE),
         "shell" to Regex("""shell|เชลล์|เชล""", RegexOption.IGNORE_CASE),
         "caltex" to Regex("""caltex|คาลเท็กซ์|คาลเทกซ์""", RegexOption.IGNORE_CASE),
         "susco" to Regex("""susco|ซัสโก้""", RegexOption.IGNORE_CASE),
@@ -208,6 +208,12 @@ object LocationHelper {
         val lm = context.getSystemService(LocationManager::class.java) ?: return null
         val providers = listOf(LocationManager.FUSED_PROVIDER, LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
             .filter { runCatching { lm.isProviderEnabled(it) }.getOrDefault(false) }
+        // ตำแหน่งล่าสุดที่มือถือรู้อยู่แล้ว ถ้ายังใหม่ (ไม่เกิน 2 นาที) ใช้ได้ทันทีไม่ต้องรอ GPS
+        val recent = providers.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
+            .filter { android.os.SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos < 120_000_000_000L }
+            .filter { !it.hasAccuracy() || it.accuracy <= 500f }
+            .maxByOrNull { it.elapsedRealtimeNanos }
+        if (recent != null) return recent
         if (Build.VERSION.SDK_INT >= 30) {
             for (p in providers) {
                 val loc = withTimeoutOrNull(12_000) {

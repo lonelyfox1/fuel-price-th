@@ -33,6 +33,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -56,6 +57,8 @@ import com.fuelpriceth.app.data.LocationHelper
 import com.fuelpriceth.app.data.PriceData
 import com.fuelpriceth.app.data.Station
 import com.fuelpriceth.app.data.StationFinder
+import com.fuelpriceth.app.data.StationStore
+import kotlinx.coroutines.async
 import com.fuelpriceth.app.work.Settings
 import kotlinx.coroutines.launch
 
@@ -90,21 +93,35 @@ fun StationsTab(st: StationState, data: PriceData?, grades: Set<String>) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
 
+    // เปิดแท็บแล้วโหลดรายชื่อปั๊มในเครื่องเข้าหน่วยความจำไว้ก่อน กดค้นหาจะได้เร็ว
+    LaunchedEffect(Unit) { StationStore.get(ctx) }
+
     fun search() {
         if (st.status != null) return
         scope.launch {
             st.error = null
             try {
-                st.status = R.string.s_locating
+                st.status = if (StationStore.hasFile(ctx)) R.string.s_locating else R.string.s_first_download
+                // หาตำแหน่งกับโหลดรายชื่อปั๊มไปพร้อมกัน
+                val stations = async { StationStore.get(ctx) ?: runCatching { StationStore.download(ctx) }.getOrNull() }
                 val loc = LocationHelper.current(ctx)
                 if (loc == null) {
+                    stations.cancel()
                     st.error = ctx.getString(R.string.s_no_location)
                     return@launch
                 }
                 st.status = R.string.s_searching
                 val km = st.radiusKm
-                st.results = StationFinder.nearby(loc.latitude, loc.longitude, km * 1000)
+                val all = stations.await()
+                st.results = if (all != null) {
+                    StationStore.nearby(all, loc.latitude, loc.longitude, km * 1000)
+                } else {
+                    // ยังโหลดรายชื่อไม่ได้ ค้นสดจาก OpenStreetMap แทน
+                    StationFinder.nearby(loc.latitude, loc.longitude, km * 1000)
+                }
                 st.searchedKm = km
+                // ของในเครื่องเก่ากว่า 7 วัน แอบโหลดใหม่ไว้ใช้ครั้งหน้า
+                launch { StationStore.refreshIfStale(ctx) }
             } catch (e: Exception) {
                 st.error = ctx.getString(R.string.s_error, e.message ?: e.javaClass.simpleName)
             } finally {
@@ -239,7 +256,14 @@ fun StationsTab(st: StationState, data: PriceData?, grades: Set<String>) {
 private fun StationRow(s: Station, data: PriceData?, grades: List<String>) {
     val ctx = LocalContext.current
     val brandName = s.brandId?.let { Catalog.brandName(ctx, it) } ?: stringResource(R.string.s_other)
-    val title = s.name.ifBlank { brandName }
+    // ไม่มีชื่อ: ใช้ชื่อยี่ห้อ หรือประเภท เช่น "จุดชาร์จ EV"
+    val kindName = when {
+        Kind.FUEL in s.kinds -> stringResource(R.string.s_unnamed_fuel)
+        Kind.LPG in s.kinds -> stringResource(R.string.maps_lpg)
+        Kind.NGV in s.kinds -> stringResource(R.string.maps_ngv)
+        else -> stringResource(R.string.maps_ev)
+    }
+    val title = s.name.ifBlank { if (s.brandId != null) brandName else kindName }
     val prices = if (Kind.FUEL !in s.kinds) "" else s.brandId?.let { b -> data?.brand(b) }?.let { brand ->
         grades.mapNotNull { g ->
             brand.products.firstOrNull { it.grade == g }?.let { "${Catalog.gradeShort(ctx, g)} ${Format.price(it.price)}" }

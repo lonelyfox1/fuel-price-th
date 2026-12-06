@@ -78,6 +78,7 @@ import androidx.core.content.ContextCompat
 import com.fuelpriceth.app.R
 import com.fuelpriceth.app.data.Catalog
 import com.fuelpriceth.app.data.Format
+import com.fuelpriceth.app.data.Lpg
 import com.fuelpriceth.app.data.PriceData
 import com.fuelpriceth.app.data.Repository
 import com.fuelpriceth.app.work.Notifier
@@ -220,7 +221,7 @@ private fun PricesTab(data: PriceData?, loading: Boolean, error: String?, select
         }
         return
     }
-    val gradeIds = Catalog.GRADE_IDS.filter { g -> d.offers(g).isNotEmpty() }
+    val gradeIds = Catalog.GRADE_IDS.filter { g -> d.offers(g).isNotEmpty() } + listOfNotNull(d.lpg?.let { "lpg" })
     // เกรดที่เลือกไว้แต่วันนี้ไม่มีข้อมูล ไม่นับ ถ้าไม่เหลือเลยให้แสดงทั้งหมด
     val shown = gradeIds.filter { it in selected }.ifEmpty { gradeIds }
     LazyColumn(
@@ -246,7 +247,7 @@ private fun PricesTab(data: PriceData?, loading: Boolean, error: String?, select
                 Text(stringResource(R.string.m_grades_hint), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        items(shown, key = { it }) { g -> GradeCard(d, g) }
+        items(shown, key = { it }) { g -> if (g == "lpg") d.lpg?.let { LpgCard(it) } else GradeCard(d, g) }
         item { Footer(showVersion = false) }
     }
 }
@@ -319,6 +320,66 @@ internal fun Logo(brandId: String, size: Int = 32) {
         contentDescription = Catalog.brandName(ctx, brandId),
         modifier = Modifier.size(size.dp).clip(RoundedCornerShape((size / 4).dp)),
     )
+}
+
+/** ราคา LPG รถยนต์ แยกบริษัท (ช่วงราคาเพราะต่างกันตามพื้นที่) */
+@Composable
+private fun LpgCard(lpg: Lpg) {
+    val ctx = LocalContext.current
+    val thai = ctx.resources.getBoolean(R.bool.buddhist_year)
+    val min = lpg.items.minOf { it.min }
+    Card {
+        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+            Text(stringResource(R.string.m_lpg_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            lpg.items.forEachIndexed { i, it ->
+                if (i > 0) HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                val cheapest = it.min <= min + 0.001 && lpg.items.size > 1
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (it.id in Catalog.BRAND_IDS) {
+                        Logo(it.id)
+                    } else {
+                        Box(
+                            Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+                            contentAlignment = Alignment.Center,
+                        ) { Text("🔥") }
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        if (thai || it.nameEn.isEmpty()) it.name else it.nameEn,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (cheapest) {
+                        Text(
+                            stringResource(R.string.m_cheapest),
+                            fontSize = 11.sp,
+                            color = Green,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(Green.copy(alpha = 0.12f))
+                                .padding(horizontal = 6.dp, vertical = 1.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                    }
+                    Text(
+                        if (it.max - it.min < 0.001) Format.price(it.min) else "${Format.price(it.min)}–${Format.price(it.max)}",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = if (cheapest) Green else MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.m_lpg_note, (if (thai) lpg.asOfTh else lpg.asOf) ?: "-") +
+                    if (lpg.stale) stringResource(R.string.m_stale) else "",
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

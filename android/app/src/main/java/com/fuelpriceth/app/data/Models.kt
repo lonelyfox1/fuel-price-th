@@ -13,6 +13,7 @@ data class PriceData(
     val brands: List<Brand>,
     val tomorrow: Tomorrow?,
     val disclaimer: String,
+    val lpg: Lpg? = null,
 ) {
     fun brand(id: String) = brands.firstOrNull { it.id == id }
 
@@ -70,6 +71,18 @@ data class PriceData(
                     },
                 )
             }
+            val lpg = o.optJSONObject("lpg")?.let { l ->
+                val its = l.optJSONArray("items")
+                Lpg(
+                    asOf = l.optString("as_of").ifEmpty { null },
+                    asOfTh = l.optString("as_of_th").ifEmpty { null },
+                    stale = l.optBoolean("stale"),
+                    items = if (its == null) emptyList() else (0 until its.length()).map { i ->
+                        val it = its.getJSONObject(i)
+                        LpgItem(it.getString("id"), it.optString("name"), it.optString("name_en"), it.getDouble("min"), it.getDouble("max"))
+                    },
+                )
+            }?.takeIf { it.items.isNotEmpty() }
             return PriceData(
                 updatedAt = o.optString("updated_at"),
                 effectiveDate = o.optString("effective_date").ifEmpty { null },
@@ -78,10 +91,15 @@ data class PriceData(
                 brands = brands,
                 tomorrow = tomorrow,
                 disclaimer = o.optString("disclaimer"),
+                lpg = lpg,
             )
         }
     }
 }
+
+/** ราคา LPG รถยนต์ (บาท/ลิตร) แยกบริษัท จาก สนพ. ราคาเป็นช่วงเพราะต่างกันตามพื้นที่ */
+data class Lpg(val asOf: String?, val asOfTh: String?, val stale: Boolean, val items: List<LpgItem>)
+data class LpgItem(val id: String, val name: String, val nameEn: String, val min: Double, val max: Double)
 
 data class Grade(val id: String, val name: String, val group: String)
 data class Brand(val id: String, val name: String, val stale: Boolean, val products: List<Product>)
@@ -126,6 +144,7 @@ object Catalog {
     }
 
     private fun gradeRes(id: String): Int? = when (id) {
+        "lpg" -> R.string.grade_lpg
         "g95" -> R.string.grade_g95
         "g91" -> R.string.grade_g91
         "e20" -> R.string.grade_e20

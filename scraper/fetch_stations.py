@@ -42,7 +42,8 @@ MIN_STATIONS = 2000
 
 BRAND_PATTERNS = [
     ("ptt", re.compile(r"\bptt\b|ปตท|pttor|ptt station", re.I)),
-    ("bcp", re.compile(r"bangchak|บางจาก|evolt", re.I)),
+    # บางจากซื้อเอสโซ่ประเทศไทยแล้วทยอยเปลี่ยนป้ายเป็นบางจาก จึงนับเอสโซ่เป็นบางจาก
+    ("bcp", re.compile(r"bangchak|banchak|บางจาก|evolt|\besso\b|เอสโซ่", re.I)),
     ("shell", re.compile(r"shell|เชลล์|เชล", re.I)),
     ("caltex", re.compile(r"caltex|คาลเท็กซ์|คาลเทกซ์", re.I)),
     ("susco", re.compile(r"susco|ซัสโก้", re.I)),
@@ -67,6 +68,11 @@ SOCKETS = [
     ("tesla_supercharger", "Tesla"),
 ]
 KW = re.compile(r"(\d+(?:\.\d+)?)\s*(kw|kva)?", re.I)
+# ชื่อที่ไม่ได้บอกอะไร ถือว่าไม่มีชื่อ (แอพจะแสดงเป็นยี่ห้อ/ประเภทแทน)
+GENERIC_NAMES = {
+    "fuel station", "gas station", "petrol station", "independent", "independant", "independent fuel station",
+    "noname", "no name", "brand", "fuel", "lpg", "lpg station", "ngv", "ปั๊มน้ำมัน", "ปั๊ม", "ปั๊มแก๊ส",
+}
 MERGE_M = 80  # จุดชาร์จที่ห่างจากปั๊มไม่เกินนี้ ถือว่าอยู่ในปั๊ม
 
 
@@ -157,7 +163,9 @@ def build(elements: list[dict]) -> list[list]:
         lon = e.get("lon", (e.get("center") or {}).get("lon"))
         if lat is None or lon is None:
             continue
-        name = next((tags[k] for k in ("name:th", "name", "brand", "name:en", "operator", "network") if tags.get(k, "").strip()), "")
+        name = next((tags[k].strip() for k in ("name:th", "name", "brand", "name:en", "operator", "network") if tags.get(k, "").strip()), "")
+        if name.lower() in GENERIC_NAMES:
+            name = ""
         brand = brand_of(tags)
         if tags.get("amenity") == "charging_station":
             chargers.append({"lat": lat, "lon": lon, "name": name, "brand": brand, "kinds": "E", "ev": ev_info(tags)})
