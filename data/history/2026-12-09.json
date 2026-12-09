@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "region": "กรุงเทพฯ",
-  "updated_at": "2026-12-09T18:59:38+07:00",
+  "updated_at": "2026-12-09T21:27:32+07:00",
   "effective_date": "2026-12-03",
   "grades": [
     {
@@ -69,7 +69,7 @@
         "pttor"
       ],
       "stale": false,
-      "updated_at": "2026-12-09T18:59:38+07:00",
+      "updated_at": "2026-12-09T21:27:32+07:00",
       "products": [
         {
           "name": "แก๊สโซฮอล์ 95",
@@ -147,7 +147,7 @@
         "bangchak"
       ],
       "stale": false,
-      "updated_at": "2026-12-09T18:59:38+07:00",
+      "updated_at": "2026-12-09T21:27:32+07:00",
       "products": [
         {
           "name": "แก๊สโซฮอล์ 95 S EVO",
@@ -206,7 +206,7 @@
         "kapook"
       ],
       "stale": false,
-      "updated_at": "2026-12-09T18:59:38+07:00",
+      "updated_at": "2026-12-09T21:27:32+07:00",
       "products": [
         {
           "name": "เชลล์ ฟิวเซฟ แก๊สโซฮอล์ 95",
@@ -259,7 +259,7 @@
         "kapook"
       ],
       "stale": false,
-      "updated_at": "2026-12-09T18:59:38+07:00",
+      "updated_at": "2026-12-09T21:27:32+07:00",
       "products": [
         {
           "name": "แก๊สโซฮอล์ 95",
@@ -312,7 +312,7 @@
         "kapook"
       ],
       "stale": false,
-      "updated_at": "2026-12-09T18:59:38+07:00",
+      "updated_at": "2026-12-09T21:27:32+07:00",
       "products": [
         {
           "name": "แก๊สโซฮอล์ 95",
@@ -359,7 +359,7 @@
         "kapook"
       ],
       "stale": false,
-      "updated_at": "2026-12-09T18:59:38+07:00",
+      "updated_at": "2026-12-09T21:27:32+07:00",
       "products": [
         {
           "name": "แก๊สโซฮอล์ 95",
