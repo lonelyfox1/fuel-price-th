@@ -1,0 +1,565 @@
+{
+  "schema": 1,
+  "region": "กรุงเทพฯ",
+  "updated_at": "2026-12-11T06:33:28+07:00",
+  "effective_date": "2026-12-03",
+  "grades": [
+    {
+      "id": "g95",
+      "name": "แก๊สโซฮอล์ 95",
+      "group": "gasohol"
+    },
+    {
+      "id": "g91",
+      "name": "แก๊สโซฮอล์ 91",
+      "group": "gasohol"
+    },
+    {
+      "id": "e20",
+      "name": "แก๊สโซฮอล์ E20",
+      "group": "gasohol"
+    },
+    {
+      "id": "e85",
+      "name": "แก๊สโซฮอล์ E85",
+      "group": "gasohol"
+    },
+    {
+      "id": "b95",
+      "name": "เบนซิน 95",
+      "group": "benzine"
+    },
+    {
+      "id": "p95",
+      "name": "พรีเมียม 95",
+      "group": "premium"
+    },
+    {
+      "id": "p98",
+      "name": "พรีเมียม 98 ขึ้นไป",
+      "group": "premium"
+    },
+    {
+      "id": "b7",
+      "name": "ดีเซล",
+      "group": "diesel"
+    },
+    {
+      "id": "b20",
+      "name": "ดีเซล B20",
+      "group": "diesel"
+    },
+    {
+      "id": "dprem",
+      "name": "ดีเซลพรีเมียม",
+      "group": "premium"
+    },
+    {
+      "id": "ngv",
+      "name": "NGV",
+      "group": "gas"
+    }
+  ],
+  "brands": [
+    {
+      "id": "ptt",
+      "name": "ปตท.",
+      "sources": [
+        "kapook",
+        "pttor"
+      ],
+      "stale": false,
+      "updated_at": "2026-12-11T06:33:28+07:00",
+      "products": [
+        {
+          "name": "แก๊สโซฮอล์ 95",
+          "grade": "g95",
+          "price": 38.19,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "แก๊สโซฮอล์ 91",
+          "grade": "g91",
+          "price": 37.82,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "แก๊สโซฮอล์ E20",
+          "grade": "e20",
+          "price": 29.6,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "แก๊สโซฮอล์ E85",
+          "grade": "e85",
+          "price": 31.38,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "เบนซิน 95",
+          "grade": "b95",
+          "price": 47.68,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "แก๊สโซฮอล์ 95 พรีเมียม",
+          "grade": "p95",
+          "price": 47.05,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "แก๊สโซฮอล์ 99 พรีเมียม",
+          "grade": "p98",
+          "price": 49.05,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "ดีเซล B7",
+          "grade": "b7",
+          "price": 39.34,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "ดีเซล B20",
+          "grade": "b20",
+          "price": 32.9,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "ดีเซลพรีเมียม",
+          "grade": "dprem",
+          "price": 49.05,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "แก๊ส NGV",
+          "grade": "ngv",
+          "price": 21.0,
+          "unit": "บาท/กก."
+        }
+      ]
+    },
+    {
+      "id": "bcp",
+      "name": "บางจาก",
+      "sources": [
+        "kapook",
+        "bangchak"
+      ],
+      "stale": false,
+      "updated_at": "2026-12-11T06:33:28+07:00",
+      "products": [
+        {
+          "name": "แก๊สโซฮอล์ 95 S EVO",
+          "grade": "g95",
+          "price": 38.19,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "แก๊สโซฮอล์ 91 S EVO",
+          "grade": "g91",
+          "price": 37.82,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "แก๊สโซฮอล์ E20 S EVO",
+          "grade": "e20",
+          "price": 29.6,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "แก๊สโซฮอล์ E85 S EVO",
+          "grade": "e85",
+          "price": 31.38,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "ไฮ พรีเมียม 98 พลัส",
+          "grade": "p98",
+          "price": 48.55,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "ไฮดีเซล S",
+          "grade": "b7",
+          "price": 39.34,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "ดีเซล B20",
+          "grade": "b20",
+          "price": 32.9,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "ไฮ พรีเมียม ดีเซล พลัส",
+          "grade": "dprem",
+          "price": 49.05,
+          "unit": "บาท/ลิตร"
+        }
+      ]
+    },
+    {
+      "id": "shell",
+      "name": "เชลล์",
+      "sources": [
+        "kapook"
+      ],
+      "stale": false,
+      "updated_at": "2026-12-11T06:33:28+07:00",
+      "products": [
+        {
+          "name": "เชลล์ ฟิวเซฟ แก๊สโซฮอล์ 95",
+          "grade": "g95",
+          "price": 38.19,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "เชลล์ ฟิวเซฟ แก๊สโซฮอล์ 91",
+          "grade": "g91",
+          "price": 37.82,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "เชลล์ ฟิวเซฟ แก๊สโซฮอล์ E20",
+          "grade": "e20",
+          "price": 29.6,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "เชลล์ วี-เพาเวอร์ แก๊สโซฮอล์ 95",
+          "grade": "p95",
+          "price": 51.84,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "เชลล์ ฟิวเซฟ ดีเซล",
+          "grade": "b7",
+          "price": 39.34,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "เชลล์ ดีเซล B20",
+          "grade": "b20",
+          "price": 32.9,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "เชลล์ วี-เพาเวอร์ ดีเซล",
+          "grade": "dprem",
+          "price": 51.84,
+          "unit": "บาท/ลิตร"
+        }
+      ]
+    },
+    {
+      "id": "caltex",
+      "name": "คาลเท็กซ์",
+      "sources": [
+        "kapook"
+      ],
+      "stale": false,
+      "updated_at": "2026-12-11T06:33:28+07:00",
+      "products": [
+        {
+          "name": "แก๊สโซฮอล์ 95",
+          "grade": "g95",
+          "price": 38.19,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "แก๊สโซฮอล์ 91",
+          "grade": "g91",
+          "price": 37.82,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "แก๊สโซฮอล์ E20",
+          "grade": "e20",
+          "price": 29.6,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "เบนซิน 95",
+          "grade": "b95",
+          "price": 47.66,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "ดีเซล B7",
+          "grade": "b7",
+          "price": 39.34,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "ดีเซล B20",
+          "grade": "b20",
+          "price": 32.9,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "ดีเซลพรีเมียม",
+          "grade": "dprem",
+          "price": 49.05,
+          "unit": "บาท/ลิตร"
+        }
+      ]
+    },
+    {
+      "id": "pt",
+      "name": "พีที",
+      "sources": [
+        "kapook"
+      ],
+      "stale": false,
+      "updated_at": "2026-12-11T06:33:28+07:00",
+      "products": [
+        {
+          "name": "แก๊สโซฮอล์ 95",
+          "grade": "g95",
+          "price": 38.19,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "แก๊สโซฮอล์ 91",
+          "grade": "g91",
+          "price": 37.82,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "แก๊สโซฮอล์ E20",
+          "grade": "e20",
+          "price": 29.6,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "เบนซิน 95",
+          "grade": "b95",
+          "price": 48.18,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "ดีเซล B7",
+          "grade": "b7",
+          "price": 39.34,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "ดีเซล B20",
+          "grade": "b20",
+          "price": 32.9,
+          "unit": "บาท/ลิตร"
+        }
+      ]
+    },
+    {
+      "id": "susco",
+      "name": "ซัสโก้",
+      "sources": [
+        "kapook"
+      ],
+      "stale": false,
+      "updated_at": "2026-12-11T06:33:28+07:00",
+      "products": [
+        {
+          "name": "แก๊สโซฮอล์ 95",
+          "grade": "g95",
+          "price": 38.19,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "แก๊สโซฮอล์ 91",
+          "grade": "g91",
+          "price": 37.82,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "แก๊สโซฮอล์ E20",
+          "grade": "e20",
+          "price": 29.6,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "เบนซิน 95",
+          "grade": "b95",
+          "price": 47.83,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "ดีเซล B7",
+          "grade": "b7",
+          "price": 39.34,
+          "unit": "บาท/ลิตร"
+        },
+        {
+          "name": "ดีเซล B20",
+          "grade": "b20",
+          "price": 32.9,
+          "unit": "บาท/ลิตร"
+        }
+      ]
+    }
+  ],
+  "tomorrow": {
+    "source": "bangchak",
+    "announced_at": "2026-12-02T20:00",
+    "remark": "ราคามีผล ณ วันที่ 3 ธ.ค. 69 เวลา 05.00 น.",
+    "has_change": false,
+    "changes": [
+      {
+        "grade": "b20",
+        "name": "ดีเซล B20",
+        "today": 32.9,
+        "tomorrow": 32.9,
+        "diff": 0.0
+      },
+      {
+        "grade": "b7",
+        "name": "ไฮดีเซล S",
+        "today": 39.34,
+        "tomorrow": 39.34,
+        "diff": 0.0
+      },
+      {
+        "grade": "dprem",
+        "name": "ไฮ พรีเมียม ดีเซล พลัส",
+        "today": 49.05,
+        "tomorrow": 49.05,
+        "diff": 0.0
+      },
+      {
+        "grade": "p98",
+        "name": "ไฮ พรีเมียม 98 พลัส",
+        "today": 48.55,
+        "tomorrow": 48.55,
+        "diff": 0.0
+      },
+      {
+        "grade": "e85",
+        "name": "แก๊สโซฮอล์ E85 S EVO",
+        "today": 31.38,
+        "tomorrow": 31.38,
+        "diff": 0.0
+      },
+      {
+        "grade": "e20",
+        "name": "แก๊สโซฮอล์ E20 S EVO",
+        "today": 29.6,
+        "tomorrow": 29.6,
+        "diff": 0.0
+      },
+      {
+        "grade": "g91",
+        "name": "แก๊สโซฮอล์ 91 S EVO",
+        "today": 37.82,
+        "tomorrow": 37.82,
+        "diff": 0.0
+      },
+      {
+        "grade": "g95",
+        "name": "แก๊สโซฮอล์ 95 S EVO",
+        "today": 38.19,
+        "tomorrow": 38.19,
+        "diff": 0.0
+      }
+    ]
+  },
+  "lpg": {
+    "source": "eppo",
+    "as_of": "17 September 2026",
+    "as_of_th": "17 กันยายน 2569",
+    "unit": "บาท/ลิตร",
+    "items": [
+      {
+        "id": "thaigas",
+        "name": "Thaigas",
+        "name_en": "Thaigas",
+        "min": 11.46,
+        "max": 11.46,
+        "since": "2020-03-24"
+      },
+      {
+        "id": "sangthong",
+        "name": "Sangthong",
+        "name_en": "Sangthong",
+        "min": 13.01,
+        "max": 14.33,
+        "since": "2018-05-29"
+      },
+      {
+        "id": "takuni",
+        "name": "Takuni",
+        "name_en": "Takuni",
+        "min": 13.74,
+        "max": 13.74,
+        "since": "2023-03-01"
+      },
+      {
+        "id": "ns",
+        "name": "NS",
+        "name_en": "NS",
+        "min": 14.33,
+        "max": 14.98,
+        "since": "2025-03-11"
+      },
+      {
+        "id": "pt",
+        "name": "พีที",
+        "name_en": "PT",
+        "min": 14.43,
+        "max": 16.13,
+        "since": "2023-03-05"
+      },
+      {
+        "id": "ptt",
+        "name": "ปตท.",
+        "name_en": "PTT",
+        "min": 14.74,
+        "max": 15.96,
+        "since": "2023-03-01"
+      },
+      {
+        "id": "wp",
+        "name": "เวิลด์แก๊ส (WP)",
+        "name_en": "WP",
+        "min": 15.24,
+        "max": 15.24,
+        "since": "2023-03-01"
+      },
+      {
+        "id": "orchid",
+        "name": "Orchid",
+        "name_en": "Orchid",
+        "min": 15.24,
+        "max": 15.24,
+        "since": "2023-03-01"
+      },
+      {
+        "id": "pap",
+        "name": "PAP",
+        "name_en": "PAP",
+        "min": 15.24,
+        "max": 15.24,
+        "since": "2023-03-01"
+      },
+      {
+        "id": "unique",
+        "name": "ยูนิคแก๊ส",
+        "name_en": "Unique Gas",
+        "min": 15.24,
+        "max": 15.81,
+        "since": "2025-10-08"
+      },
+      {
+        "id": "siam",
+        "name": "สยามแก๊ส",
+        "name_en": "Siam Gas",
+        "min": 15.24,
+        "max": 15.81,
+        "since": "2025-10-08"
+      }
+    ]
+  },
+  "warnings": [],
+  "disclaimer": "ราคาอ้างอิงขายปลีก กทม. อาจต่างจากหน้าปั๊ม"
+}
