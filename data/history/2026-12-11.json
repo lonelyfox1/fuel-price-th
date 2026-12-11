@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "region": "กรุงเทพฯ",
-  "updated_at": "2026-12-11T18:53:26+07:00",
-  "effective_date": "2026-12-03",
+  "updated_at": "2026-12-11T21:24:12+07:00",
+  "effective_date": "2026-12-12",
   "grades": [
     {
       "id": "g95",
@@ -69,7 +69,7 @@
         "pttor"
       ],
       "stale": false,
-      "updated_at": "2026-12-11T18:53:26+07:00",
+      "updated_at": "2026-12-11T21:24:12+07:00",
       "products": [
         {
           "name": "แก๊สโซฮอล์ 95",
@@ -116,13 +116,13 @@
         {
           "name": "ดีเซล B7",
           "grade": "b7",
-          "price": 39.34,
+          "price": 38.64,
           "unit": "บาท/ลิตร"
         },
         {
           "name": "ดีเซล B20",
           "grade": "b20",
-          "price": 32.9,
+          "price": 32.2,
           "unit": "บาท/ลิตร"
         },
         {
@@ -147,7 +147,7 @@
         "bangchak"
       ],
       "stale": false,
-      "updated_at": "2026-12-11T18:53:26+07:00",
+      "updated_at": "2026-12-11T21:24:12+07:00",
       "products": [
         {
           "name": "แก๊สโซฮอล์ 95 S EVO",
@@ -206,7 +206,7 @@
         "kapook"
       ],
       "stale": false,
-      "updated_at": "2026-12-11T18:53:26+07:00",
+      "updated_at": "2026-12-11T21:24:12+07:00",
       "products": [
         {
           "name": "เชลล์ ฟิวเซฟ แก๊สโซฮอล์ 95",
@@ -259,7 +259,7 @@
         "kapook"
       ],
       "stale": false,
-      "updated_at": "2026-12-11T18:53:26+07:00",
+      "updated_at": "2026-12-11T21:24:12+07:00",
       "products": [
         {
           "name": "แก๊สโซฮอล์ 95",
@@ -312,7 +312,7 @@
         "kapook"
       ],
       "stale": false,
-      "updated_at": "2026-12-11T18:53:26+07:00",
+      "updated_at": "2026-12-11T21:24:12+07:00",
       "products": [
         {
           "name": "แก๊สโซฮอล์ 95",
@@ -359,7 +359,7 @@
         "kapook"
       ],
       "stale": false,
-      "updated_at": "2026-12-11T18:53:26+07:00",
+      "updated_at": "2026-12-11T21:24:12+07:00",
       "products": [
         {
           "name": "แก๊สโซฮอล์ 95",
@@ -402,23 +402,23 @@
   ],
   "tomorrow": {
     "source": "bangchak",
-    "announced_at": "2026-12-02T20:00",
-    "remark": "ราคามีผล ณ วันที่ 3 ธ.ค. 69 เวลา 05.00 น.",
-    "has_change": false,
+    "announced_at": "2026-12-11T20:30",
+    "remark": "ราคามีผล ณ วันที่ 12 ธ.ค. 69 เวลา 05.00 น.",
+    "has_change": true,
     "changes": [
       {
         "grade": "b20",
         "name": "ดีเซล B20",
         "today": 32.9,
-        "tomorrow": 32.9,
-        "diff": 0.0
+        "tomorrow": 32.2,
+        "diff": -0.7
       },
       {
         "grade": "b7",
         "name": "ไฮดีเซล S",
         "today": 39.34,
-        "tomorrow": 39.34,
-        "diff": 0.0
+        "tomorrow": 38.64,
+        "diff": -0.7
       },
       {
         "grade": "dprem",
@@ -560,6 +560,9 @@
       }
     ]
   },
-  "warnings": [],
+  "warnings": [
+    "ptt/b7: kapook 39.34 != official 38.64 (ใช้ราคาทางการ)",
+    "ptt/b20: kapook 32.9 != official 32.2 (ใช้ราคาทางการ)"
+  ],
   "disclaimer": "ราคาอ้างอิงขายปลีก กทม. อาจต่างจากหน้าปั๊ม"
 }
