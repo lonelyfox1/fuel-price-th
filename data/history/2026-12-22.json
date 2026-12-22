@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "region": "กรุงเทพฯ",
-  "updated_at": "2026-12-22T18:06:40+07:00",
+  "updated_at": "2026-12-22T20:39:46+07:00",
   "effective_date": "2026-12-12",
   "grades": [
     {
@@ -65,11 +65,10 @@
       "id": "ptt",
       "name": "ปตท.",
       "sources": [
-        "kapook",
-        "pttor"
+        "kapook"
       ],
       "stale": false,
-      "updated_at": "2026-12-22T18:06:40+07:00",
+      "updated_at": "2026-12-22T20:39:46+07:00",
       "products": [
         {
           "name": "แก๊สโซฮอล์ 95",
@@ -147,7 +146,7 @@
         "bangchak"
       ],
       "stale": false,
-      "updated_at": "2026-12-22T18:06:40+07:00",
+      "updated_at": "2026-12-22T20:39:46+07:00",
       "products": [
         {
           "name": "แก๊สโซฮอล์ 95 S EVO",
@@ -206,7 +205,7 @@
         "kapook"
       ],
       "stale": false,
-      "updated_at": "2026-12-22T18:06:40+07:00",
+      "updated_at": "2026-12-22T20:39:46+07:00",
       "products": [
         {
           "name": "เชลล์ ฟิวเซฟ แก๊สโซฮอล์ 95",
@@ -259,7 +258,7 @@
         "kapook"
       ],
       "stale": false,
-      "updated_at": "2026-12-22T18:06:40+07:00",
+      "updated_at": "2026-12-22T20:39:46+07:00",
       "products": [
         {
           "name": "แก๊สโซฮอล์ 95",
@@ -312,7 +311,7 @@
         "kapook"
       ],
       "stale": false,
-      "updated_at": "2026-12-22T18:06:40+07:00",
+      "updated_at": "2026-12-22T20:39:46+07:00",
       "products": [
         {
           "name": "แก๊สโซฮอล์ 95",
@@ -359,7 +358,7 @@
         "kapook"
       ],
       "stale": false,
-      "updated_at": "2026-12-22T18:06:40+07:00",
+      "updated_at": "2026-12-22T20:39:46+07:00",
       "products": [
         {
           "name": "แก๊สโซฮอล์ 95",
@@ -560,6 +559,8 @@
       }
     ]
   },
-  "warnings": [],
+  "warnings": [
+    "pttor: HTTP Error 403: Forbidden"
+  ],
   "disclaimer": "ราคาอ้างอิงขายปลีก กทม. อาจต่างจากหน้าปั๊ม"
 }
